@@ -55,9 +55,6 @@ public static class Hotp
         KeyedHashAlgorithm keyedHashAlgorithm;
         switch (hmacAlgorithm)
         {
-            case HmacAlgorithm.Md5:
-                keyedHashAlgorithm = new HMACMD5(key);
-                break;
             case HmacAlgorithm.Sha1:
                 keyedHashAlgorithm = new HMACSHA1(key);
                 break;
