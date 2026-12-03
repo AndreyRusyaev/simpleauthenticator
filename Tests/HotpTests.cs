@@ -1,4 +1,5 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System.Text;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace simpleauthenticator.Tests;
 
@@ -19,5 +20,42 @@ public class HotpTests
         Assert.AreEqual(251, Hotp.Generate(secretKey, counter, tokenLength: 3).Value);
         Assert.AreEqual(51, Hotp.Generate(secretKey, counter, tokenLength: 2).Value);
         Assert.AreEqual(1, Hotp.Generate(secretKey, counter, tokenLength: 1).Value);
+    }
+
+    [TestMethod]
+    [DataRow(0, 755224)]
+    [DataRow(1, 287082)]
+    [DataRow(2, 359152)]
+    [DataRow(3, 969429)]
+    [DataRow(4, 338314)]
+    [DataRow(5, 254676)]
+    [DataRow(6, 287922)]
+    [DataRow(7, 162583)]
+    [DataRow(8, 399871)]
+    [DataRow(9, 520489)]
+    public void Rfc4226_AppendixD_TruncatedHotp_MatchesRfc(long counter, int expectedHotp)
+    {
+        var secretKey = Encoding.ASCII.GetBytes("12345678901234567890");
+
+        HotpToken token = Hotp.Generate(secretKey, counter, tokenLength: 6, hmacAlgorithm: HmacAlgorithm.Sha1);
+
+        Assert.AreEqual(expectedHotp, token.Value);
+    }
+
+    /// <summary>
+    /// Appendix D full sequence for counts 0..9 (one shot).
+    /// </summary>
+    [TestMethod]
+    public void Rfc4226_AppendixD_Sequence_MatchesRfc()
+    {
+        var secretKey = Encoding.ASCII.GetBytes("12345678901234567890");
+
+        int[] expected = [755224, 287082, 359152, 969429, 338314, 254676, 287922, 162583, 399871, 520489];
+
+        for (long counter = 0; counter < expected.Length; counter += 1)
+        {
+            var actualToken = Hotp.Generate(secretKey, counter, tokenLength: 6, hmacAlgorithm: HmacAlgorithm.Sha1);
+            Assert.AreEqual(expected[counter], actualToken.Value, $"count {counter}");
+        }
     }
 }
