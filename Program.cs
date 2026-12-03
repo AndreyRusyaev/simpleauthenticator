@@ -38,6 +38,23 @@ Command CreateTotpCommand()
         hmacAlgorithmOption
     };
 
+    command.Validators.Add(
+        commandResult =>
+        {
+            bool hasSecretKeyInBase32 = commandResult.GetResult(secretKeyInBase32Option) is not null;
+            bool hasSecretKeyInBase64 = commandResult.GetResult(secretKeyInBase64Option) is not null;
+
+            if (!hasSecretKeyInBase32 && !hasSecretKeyInBase64)
+            {
+                commandResult.AddError($"Option '{secretKeyInBase32Option.Name}' or '{secretKeyInBase64Option.Name}' must be specified.");
+            }
+
+            if (hasSecretKeyInBase32 && hasSecretKeyInBase64)
+            {
+                commandResult.AddError($"Options '{secretKeyInBase32Option.Name}' and '{secretKeyInBase64Option.Name}' cannot be used together.");
+            }
+        });
+
     command.SetAction(
         parseResult =>
         {
@@ -88,6 +105,23 @@ Command CreateHotpCommand()
         hmacAlgorithmOption
     };
 
+    command.Validators.Add(
+        commandResult =>
+        {
+            bool hasSecretKeyInBase32 = commandResult.GetResult(secretKeyInBase32Option) is not null;
+            bool hasSecretKeyInBase64 = commandResult.GetResult(secretKeyInBase64Option) is not null;
+
+            if (!hasSecretKeyInBase32 && !hasSecretKeyInBase64)
+            {
+                commandResult.AddError($"Option '{secretKeyInBase32Option.Name}' or '{secretKeyInBase64Option.Name}' must be specified.");
+            }
+
+            if (hasSecretKeyInBase32 && hasSecretKeyInBase64)
+            {
+                commandResult.AddError($"Options '{secretKeyInBase32Option.Name}' and '{secretKeyInBase64Option.Name}' cannot be used together.");
+            }
+        });
+
     command.SetAction(
         parseResult =>
         {
@@ -102,28 +136,11 @@ Command CreateHotpCommand()
     return command;
 }
 
-int GenerateTotp(
-    string? base32EncodedSecretKey,
-    string? base64EncodedSecretKey,
-    int? tokenLength,
-    HmacAlgorithm? hmacAlgorithm)
+byte[] DecodeSecretKey(string? base32EncodedSecretKey, string? base64EncodedSecretKey)
 {
     byte[] secretKey;
 
-    if (base64EncodedSecretKey != null)
-    {
-        try
-        {
-            secretKey =
-                BaseEncodings.FromBase64String(base64EncodedSecretKey);
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine("Failed to decode secret key from base64: {0}", ex);
-            return -1;
-        }
-    }
-    else if (base32EncodedSecretKey != null)
+    if (base32EncodedSecretKey != null)
     {
         try
         {
@@ -132,35 +149,65 @@ int GenerateTotp(
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("Failed to decode secret key from base32: {0}.", ex);
-            return -1;
+            throw new Exception("Base32 encoded secret key invalid", ex);
+        }
+    }
+    else if (base64EncodedSecretKey != null)
+    {
+        try
+        {
+            secretKey =
+                BaseEncodings.FromBase64String(base64EncodedSecretKey);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Base64 encoded secret key invalid", ex);
         }
     }
     else
     {
-        Console.Error.WriteLine("Secret key is not specified.");
-        return -1;
+        throw new ArgumentException("Base32 or Base64 encoded key should be specified");
+    }
+
+    return secretKey;
+}
+
+int GenerateTotp(
+    string? base32EncodedSecretKey,
+    string? base64EncodedSecretKey,
+    int? tokenLength,
+    HmacAlgorithm? hmacAlgorithm)
+{
+    byte[] secretKey;
+    try
+    {
+        secretKey = DecodeSecretKey(base32EncodedSecretKey, base64EncodedSecretKey);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"Failed to decode secret key. Reason: {ex.Message}.");
+        return (int)ExitCodes.Failed;
     }
 
     int actualTokenLength = tokenLength ?? 6;
     var actualHmacAlgorithm = hmacAlgorithm ?? HmacAlgorithm.Sha1;
     try
     {
-        var result = Totp.Generate(secretKey, actualTokenLength, actualHmacAlgorithm);
+        var token = Totp.Generate(secretKey, actualTokenLength, actualHmacAlgorithm);
 
         Console.WriteLine(
             "Token: {0} (valid for {1} {2}).",
-            result.Value.ToString("d" + actualTokenLength.ToString(), CultureInfo.InvariantCulture),
-            result.LifeTime.TotalSeconds,
-            result.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+            token.Value.ToString("d" + actualTokenLength.ToString(), CultureInfo.InvariantCulture),
+            token.LifeTime.TotalSeconds,
+            token.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
     }
     catch (Exception ex)
     {
         Console.Error.WriteLine($"Failed to generate Totp token. Reason: {ex.Message}.");
-        return -1;
+        return (int)ExitCodes.Failed;
     }
 
-    return 0;
+    return (int)ExitCodes.Success;
 }
 
 int GenerateHotp(
@@ -171,41 +218,19 @@ int GenerateHotp(
     HmacAlgorithm? hmacAlgorithm)
 {
     byte[] secretKey;
-
-    if (base64EncodedSecretKey != null)
+    try
     {
-        try
-        {
-            secretKey =
-                BaseEncodings.FromBase64String(base64EncodedSecretKey);
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine("Failed to decode secret key from base64: {0}", ex);
-            return -1;
-        }
+        secretKey = DecodeSecretKey(base32EncodedSecretKey, base64EncodedSecretKey);
     }
-    else if (base32EncodedSecretKey != null)
+    catch (Exception ex)
     {
-        try
-        {
-            secretKey =
-                BaseEncodings.FromBase32String(base32EncodedSecretKey);
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine("Failed to decode secret key from base32: {0}.", ex);
-            return -1;
-        }
-    }
-    else
-    {
-        Console.Error.WriteLine("Secret key is not specified.");
-        return -1;
+        Console.Error.WriteLine($"Failed to decode secret key. Reason: {ex.Message}.");
+        return (int)ExitCodes.Failed;
     }
 
     int actualTokenLength = tokenLength ?? 6;
     var actualHmacAlgorithm = hmacAlgorithm ?? HmacAlgorithm.Sha1;
+
     try
     {
         var token = Hotp.Generate(secretKey, counter, actualTokenLength, actualHmacAlgorithm);
@@ -217,8 +242,8 @@ int GenerateHotp(
     catch (Exception ex)
     {
         Console.Error.WriteLine($"Failed to generate Hotp token. Reason: {ex.Message}.");
-        return -1;
+        return (int)ExitCodes.Failed;
     }
 
-    return 0;
+    return (int)ExitCodes.Success;
 }
