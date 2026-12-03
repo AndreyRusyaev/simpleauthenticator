@@ -27,7 +27,7 @@ Command CreateTotpCommand()
 
     Option<HmacAlgorithm?> hmacAlgorithmOption = new("--hmac", "-m")
     {
-        Description = "HMAC algorithm to use. Default: SHA1. Allowed values: Md5, Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
+        Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
     };
 
     var command = new Command("totp", "Generates time based one time password (TOTP token, RFC 6238).")
@@ -76,7 +76,7 @@ Command CreateHotpCommand()
 
     Option<HmacAlgorithm?> hmacAlgorithmOption = new("--hmac", "-m")
     {
-        Description = "HMAC algorithm to use. Default: SHA1. Allowed values: Md5, Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
+        Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
     };
 
     var command = new Command("hotp", "Generates hmac based one time password (HOTP token, RFC 4226).")
