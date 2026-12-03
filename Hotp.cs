@@ -15,18 +15,18 @@ public static class Hotp
         byte[] secretKey,
         long counter,
         int tokenLength = DefaultTokenLength,
-        HmacAlgorithm hashAlgorithm = DefaultHmacAlgorithm)
+        HmacAlgorithm hmacAlgorithm = DefaultHmacAlgorithm)
     {
         var counterBytes = ToBigEndianBytes(counter);
 
-        return Generate(secretKey, counterBytes, tokenLength, hashAlgorithm);
+        return Generate(secretKey, counterBytes, tokenLength, hmacAlgorithm);
     }
 
     public static HotpToken Generate(
         byte[] secretKey,
         byte[] counter,
         int tokenLength = DefaultTokenLength,
-        HmacAlgorithm hashAlgorithm = DefaultHmacAlgorithm)
+        HmacAlgorithm hmacAlgorithm = DefaultHmacAlgorithm)
     {
         if (counter.Length > 8)
         {
@@ -38,7 +38,7 @@ public static class Hotp
             throw new ArgumentOutOfRangeException(nameof(tokenLength), tokenLength, "Token length must be between 1 and 8");
         }
 
-        var transformResult = GenerateDigest(secretKey, counter, hashAlgorithm);
+        var transformResult = GenerateDigest(secretKey, counter, hmacAlgorithm);
 
         return new HotpToken(
             (int)Truncate(transformResult, tokenLength));
