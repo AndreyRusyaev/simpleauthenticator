@@ -1,14 +1,14 @@
 ﻿# simpleauthenticator
 
-Cross-platform C#/.Net tool to generate one time passwords for open authentication defined by standard RFC's:
+Cross-platform C#/.NET tool to generate one time passwords for open authentication defined by standard RFCs:
 * [HOTP: An HMAC-Based One-Time Password Algorithm](https://www.rfc-editor.org/rfc/rfc4226),
 * [TOTP: Time-Based One-Time Password Algorithm](https://www.rfc-editor.org/rfc/rfc6238)
 
-Compatible with Google/Microsoft Authenticator and other authenticators that supports corresponding RFC's.
+Compatible with Google/Microsoft Authenticator and other authenticators that support corresponding RFCs.
 
 ## How to run it
 
-Ensure that .Net 10.0 or later is installed
+Ensure that .NET 10.0 or later is installed
 ```
 dotnet --version
 ```
@@ -26,11 +26,11 @@ Token: 123456 (valid for 25 seconds).
 ```
 
 # Prerequisites
-.Net 10.0 or higher.
+.NET 10.0 or higher.
 
 <details>
   <summary>HOWTO: Install .NET 10.0 on Windows, Linux, and macOS</summary>
-  
+
 ### Windows
 ``` shell
 # run in elevated shell
@@ -48,7 +48,7 @@ rm packages-microsoft-prod.deb
 sudo apt update && sudo apt-get install -y dotnet-sdk-10.0
 ```
 
-### MacOS
+### macOS
 ``` shell
 brew install dotnet
 ```
@@ -60,6 +60,7 @@ brew install dotnet
 
 # Usage
 
+## `simpleauthenticator --help`
 ```
 Description:
   Generates one time passwords (HOTP and TOTP tokens).
@@ -68,33 +69,46 @@ Usage:
   simpleauthenticator [command] [options]
 
 Options:
-  --version       Show version information
   -?, -h, --help  Show help and usage information
+  --version       Show version information
 
 Commands:
   totp  Generates time based one time password (TOTP token, RFC 6238).
   hotp  Generates hmac based one time password (HOTP token, RFC 4226).
+```
 
-totp Command Options:
-  -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). 
-                                                              Examples: 'A5YS 2UP6 K4UF 46GD', A5YS2UP6K4UF46GD.
-  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, '=' can be omitted). 
-                                                              Example: 'B3Et Uf5X KF54 ww=='.
-  -l, --token-length <token-length>                           Token length. Default: 6.
-  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. 
-                                                              Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+## `simpleauthenticator totp --help`
+```
+Description:
+  Generates time based one time password (TOTP token, RFC 6238).
 
-hotp Command Options:
-  -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). 
-                                                              Example: 'A5YS 2UP6 K4UF 46GD'.
-  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, '=' can be omitted). 
-                                                              Example: 'B3Et Uf5X KF54 ww=='.
-  -c, --counter <counter> (REQUIRED)                          8-byte counter value, the moving factor.  
-                                                              This counter MUST be synchronized between the HOTP 
-                                                              generator (client) and the HOTP validator (server).
+Usage:
+  simpleauthenticator totp [options]
+
+Options:
+  -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
+  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
+  --period, --time-step <time-step>                           Time step in seconds. Default: 30.
   -l, --token-length <token-length>                           Token length. Default: 6.
-  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. 
-                                                              Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -?, -h, --help                                              Show help and usage information
+```
+
+## `simpleauthenticator hotp --help`
+```
+Description:
+  Generates hmac based one time password (HOTP token, RFC 4226).
+
+Usage:
+  simpleauthenticator hotp [options]
+
+Options:
+  -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
+  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
+  -c, --counter <counter> (REQUIRED)                          8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).
+  -l, --token-length <token-length>                           Token length. Default: 6.
+  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -?, -h, --help                                              Show help and usage information
 ```
 
 # Examples

@@ -1,6 +1,6 @@
 namespace simpleauthenticator;
 
-enum ExitCodes : int
+enum ExitCodes
 {
     Success = 0,
     Failed = 1

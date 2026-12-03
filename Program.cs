@@ -20,6 +20,11 @@ Command CreateTotpCommand()
         Description = "Base64 encoded secret key (whitespaces allowed, '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='."
     };
 
+    Option<int?> timeStepOption = new("--time-step", "--period")
+    {
+        Description = "Time step in seconds. Default: 30."
+    };
+
     Option<int?> tokenLengthOption = new("--token-length", "-l")
     {
         Description = "Token length. Default: 6."
@@ -34,6 +39,7 @@ Command CreateTotpCommand()
     {
         secretKeyInBase32Option,
         secretKeyInBase64Option,
+        timeStepOption,
         tokenLengthOption,
         hmacAlgorithmOption
     };
@@ -61,6 +67,7 @@ Command CreateTotpCommand()
             return GenerateTotp(
                 parseResult.GetValue(secretKeyInBase32Option),
                 parseResult.GetValue(secretKeyInBase64Option),
+                parseResult.GetValue(timeStepOption),
                 parseResult.GetValue(tokenLengthOption),
                 parseResult.GetValue(hmacAlgorithmOption));
         });
@@ -82,7 +89,7 @@ Command CreateHotpCommand()
 
     Option<long> counterOption = new("--counter", "-c")
     {
-        Description = @"8-byte counter value, the moving factor.  This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).",
+        Description = @"8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).",
         Required = true
     };
 
@@ -175,6 +182,7 @@ byte[] DecodeSecretKey(string? base32EncodedSecretKey, string? base64EncodedSecr
 int GenerateTotp(
     string? base32EncodedSecretKey,
     string? base64EncodedSecretKey,
+    int? timeStepInSeconds,
     int? tokenLength,
     HmacAlgorithm? hmacAlgorithm)
 {
@@ -189,15 +197,13 @@ int GenerateTotp(
         return (int)ExitCodes.Failed;
     }
 
-    int actualTokenLength = tokenLength ?? 6;
-    var actualHmacAlgorithm = hmacAlgorithm ?? HmacAlgorithm.Sha1;
     try
     {
-        var token = Totp.Generate(secretKey, actualTokenLength, actualHmacAlgorithm);
+        var token = Totp.Generate(secretKey, timeStepInSeconds, tokenLength, hmacAlgorithm);
 
         Console.WriteLine(
             "Token: {0} (valid for {1} {2}).",
-            token.Value.ToString("d" + actualTokenLength.ToString(), CultureInfo.InvariantCulture),
+            token.FormattedValue,
             token.LifeTime.TotalSeconds,
             token.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
     }
@@ -228,16 +234,11 @@ int GenerateHotp(
         return (int)ExitCodes.Failed;
     }
 
-    int actualTokenLength = tokenLength ?? 6;
-    var actualHmacAlgorithm = hmacAlgorithm ?? HmacAlgorithm.Sha1;
-
     try
     {
-        var token = Hotp.Generate(secretKey, counter, actualTokenLength, actualHmacAlgorithm);
+        var token = Hotp.Generate(secretKey, counter, tokenLength, hmacAlgorithm);
 
-        Console.WriteLine(
-            "Token: {0}.",
-            token.Value.ToString("d" + actualTokenLength.ToString(), CultureInfo.InvariantCulture));
+        Console.WriteLine("Token: {0}.", token.FormattedValue);
     }
     catch (Exception ex)
     {

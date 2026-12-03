@@ -1,6 +1,4 @@
-﻿using System.Security.Cryptography;
-
-namespace simpleauthenticator;
+﻿namespace simpleauthenticator;
 
 /// <summary>
 /// Implements HOTP tokens generation according RFC4226: https://www.rfc-editor.org/rfc/rfc4226.
@@ -10,6 +8,17 @@ public static class Hotp
     public const int DefaultTokenLength = 6;
 
     public const HmacAlgorithm DefaultHmacAlgorithm = HmacAlgorithm.Sha1;
+
+    public static HotpToken Generate(
+        byte[] secretKey,
+        long counter,
+        int? tokenLength = null,
+        HmacAlgorithm? hmacAlgorithm = null)
+    {
+        var counterBytes = ToBigEndianBytes(counter);
+
+        return Generate(secretKey, counterBytes, tokenLength ?? DefaultTokenLength, hmacAlgorithm ?? DefaultHmacAlgorithm);
+    }
 
     public static HotpToken Generate(
         byte[] secretKey,
@@ -24,13 +33,13 @@ public static class Hotp
 
     public static HotpToken Generate(
         byte[] secretKey,
-        byte[] counter,
+        byte[] counterBytes,
         int tokenLength = DefaultTokenLength,
         HmacAlgorithm hmacAlgorithm = DefaultHmacAlgorithm)
     {
-        if (counter.Length > 8)
+        if (counterBytes.Length > 8)
         {
-            throw new ArgumentOutOfRangeException(nameof(counter), counter.Length, "Counter byte array size must be exactly 8 bytes");
+            throw new ArgumentOutOfRangeException(nameof(counterBytes), counterBytes.Length, "Counter byte array size must be exactly 8 bytes");
         }
 
         if (tokenLength < 1 || tokenLength > 8)
@@ -38,10 +47,11 @@ public static class Hotp
             throw new ArgumentOutOfRangeException(nameof(tokenLength), tokenLength, "Token length must be between 1 and 8");
         }
 
-        var transformResult = GenerateDigest(secretKey, counter, hmacAlgorithm);
+        var transformResult = GenerateDigest(secretKey, counterBytes, hmacAlgorithm);
 
         return new HotpToken(
-            (int)Truncate(transformResult, tokenLength));
+            (int)Truncate(transformResult, tokenLength),
+            tokenLength);
     }
 
     private static byte[] GenerateDigest(byte[] key, byte[] data, HmacAlgorithm hmacAlgorithm)
@@ -79,6 +89,22 @@ public static class Hotp
 
     private static uint Truncate(byte[] digest, int tokenLength)
     {
+        /*
+        RFC4226: 
+        5.3.  Generating an HOTP Value
+        ...
+        The Truncate function performs Step 2 and Step 3, i.e., the dynamic
+        truncation and then the reduction modulo 10^Digit.  The purpose of
+        the dynamic offset truncation technique is to extract a 4-byte
+        dynamic binary code from a 160-bit (20-byte) HMAC-SHA-1 result.
+
+        DT(String) // String = String[0]...String[19]
+        Let OffsetBits be the low-order 4 bits of String[19]
+        Offset = StToNum(OffsetBits) // 0 <= OffSet <= 15
+        Let P = String[OffSet]...String[OffSet+3]
+        Return the Last 31 bits of P
+        */
+
         var offset = digest[digest.Length - 1] & 0xf; // last byte
 
         var token = (uint)((digest[offset] & 0x7f) << 24)

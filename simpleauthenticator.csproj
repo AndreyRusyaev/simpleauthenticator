@@ -14,7 +14,7 @@
     <ToolCommandName>simpleauthenticator</ToolCommandName>
 
     <Version>1.0.0</Version>
-    <Description>Cross-platform C#/.Net tool to generate one time passwords for open authentication defined by standard RFC's.</Description>
+    <Description>Cross-platform C#/.NET tool to generate one time passwords for open authentication defined by standard RFCs.</Description>
     <Copyright>Andrey Rusyaev</Copyright>
     <Authors>Andrey Rusyaev</Authors>
     <RepositoryUrl>https://github.com/AndreyRusyaev/simpleauthenticator</RepositoryUrl>
@@ -37,6 +37,7 @@
   <ItemGroup>
     <Using Include="System.CommandLine" />
     <Using Include="System.Globalization" />
+    <Using Include="System.Security.Cryptography" />
   </ItemGroup>
 
   <ItemGroup>
