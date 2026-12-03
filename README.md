@@ -1,4 +1,5 @@
 ﻿# simpleauthenticator
+
 Cross-platform C#/.Net tool to generate one time passwords for open authentication defined by standard RFC's:
 * [HOTP: An HMAC-Based One-Time Password Algorithm](https://www.rfc-editor.org/rfc/rfc4226),
 * [TOTP: Time-Based One-Time Password Algorithm](https://www.rfc-editor.org/rfc/rfc6238)
@@ -80,8 +81,8 @@ totp Command Options:
   -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, '=' can be omitted). 
                                                               Example: 'B3Et Uf5X KF54 ww=='.
   -l, --token-length <token-length>                           Token length. Default: 6.
-  -m, --hmac <Md5|Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>   HMAC algorithm to use. Default: SHA1. 
-                                                              Allowed values: Md5, Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. 
+                                                              Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
 
 hotp Command Options:
   -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). 
@@ -92,8 +93,8 @@ hotp Command Options:
                                                               This counter MUST be synchronized between the HOTP 
                                                               generator (client) and the HOTP validator (server).
   -l, --token-length <token-length>                           Token length. Default: 6.
-  -m, --hmac <Md5|Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>   HMAC algorithm to use. Default: SHA1. 
-                                                              Allowed values: Md5, Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. 
+                                                              Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
 ```
 
 # Examples
