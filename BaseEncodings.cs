@@ -131,10 +131,10 @@ internal static class BaseEncodings
         return destination;
     }
 
-    private static IReadOnlyDictionary<char, int> BuildAlphabetLookupTable(string alphabet) 
+    private static IReadOnlyDictionary<char, int> BuildAlphabetLookupTable(string alphabet)
     {
         var dict = new Dictionary<char, int>(alphabet.Length);
-        for(int index = 0; index < alphabet.Length; index++)
+        for (int index = 0; index < alphabet.Length; index++)
         {
             dict.Add(alphabet[index], index);
         }

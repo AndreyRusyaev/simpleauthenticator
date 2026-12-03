@@ -9,7 +9,7 @@ public class TotpTests
     public void GenerateBasicTotpToken()
     {
         byte[] secretKey = BaseEncodings.FromBase32String("ABCD EFGH IJKL");
-        DateTimeOffset initialDateTime = 
+        DateTimeOffset initialDateTime =
             new(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         Assert.AreEqual(88855042, Totp.Generate(secretKey, initialDateTime, tokenLength: 8).Value);

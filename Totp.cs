@@ -47,7 +47,7 @@ public sealed class Totp
     {
         var timeSteps = (long)Math.Floor(timeSpan.TotalSeconds / timeStepInSeconds);
         var timeStepRemaining = (int)Math.Floor(timeSpan.TotalSeconds % timeStepInSeconds);
-        
+
         var hotpToken = Hotp.Generate(secretKey, timeSteps, tokenLength, hmacAlgorithm);
         var lifeTime = TimeSpan.FromSeconds(timeStepInSeconds - timeStepRemaining);
 

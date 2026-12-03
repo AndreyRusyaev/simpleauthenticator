@@ -142,13 +142,23 @@ int GenerateTotp(
         return -1;
     }
 
-    var result = Totp.Generate(secretKey, tokenLength ?? 6, hmacAlgorithm ?? HmacAlgorithm.Sha1);
+    int actualTokenLength = tokenLength ?? 6;
+    var actualHmacAlgorithm = hmacAlgorithm ?? HmacAlgorithm.Sha1;
+    try
+    {
+        var result = Totp.Generate(secretKey, actualTokenLength, actualHmacAlgorithm);
 
-    Console.WriteLine(
-        "Token: {0} (valid for {1} {2}).",
-        result.Value.ToString("d" + (tokenLength ?? 6).ToString()),
-        result.LifeTime.TotalSeconds,
-        result.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+        Console.WriteLine(
+            "Token: {0} (valid for {1} {2}).",
+            result.Value.ToString("d" + actualTokenLength.ToString(), CultureInfo.InvariantCulture),
+            result.LifeTime.TotalSeconds,
+            result.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"Failed to generate Totp token. Reason: {ex.Message}.");
+        return -1;
+    }
 
     return 0;
 }
@@ -194,8 +204,21 @@ int GenerateHotp(
         return -1;
     }
 
-    var token = Hotp.Generate(secretKey, counter, tokenLength ?? 6, hmacAlgorithm ?? HmacAlgorithm.Sha1);
+    int actualTokenLength = tokenLength ?? 6;
+    var actualHmacAlgorithm = hmacAlgorithm ?? HmacAlgorithm.Sha1;
+    try
+    {
+        var token = Hotp.Generate(secretKey, counter, actualTokenLength, actualHmacAlgorithm);
 
-    Console.WriteLine("Token: {0}.", token.Value);
+        Console.WriteLine(
+            "Token: {0}.",
+            token.Value.ToString("d" + actualTokenLength.ToString(), CultureInfo.InvariantCulture));
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"Failed to generate Hotp token. Reason: {ex.Message}.");
+        return -1;
+    }
+
     return 0;
 }

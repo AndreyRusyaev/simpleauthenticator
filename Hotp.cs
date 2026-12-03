@@ -33,7 +33,7 @@ public static class Hotp
             throw new ArgumentOutOfRangeException(nameof(counter), counter.Length, "Counter byte array size must be exactly 8 bytes");
         }
 
-        if (tokenLength > 8)
+        if (tokenLength < 1 || tokenLength > 8)
         {
             throw new ArgumentOutOfRangeException(nameof(tokenLength), tokenLength, "Token length must be between 1 and 8");
         }
@@ -44,10 +44,16 @@ public static class Hotp
             (int)Truncate(transformResult, tokenLength));
     }
 
-    private static byte[] GenerateDigest(byte[] key, byte[] data, HmacAlgorithm hashFunction)
+    private static byte[] GenerateDigest(byte[] key, byte[] data, HmacAlgorithm hmacAlgorithm)
+    {
+        using var keyedHashAlgorithm = CreateKeyedHashAlgorithm(hmacAlgorithm, key);
+        return keyedHashAlgorithm.ComputeHash(data);
+    }
+
+    private static KeyedHashAlgorithm CreateKeyedHashAlgorithm(HmacAlgorithm hmacAlgorithm, byte[] key)
     {
         KeyedHashAlgorithm keyedHashAlgorithm;
-        switch (hashFunction)
+        switch (hmacAlgorithm)
         {
             case HmacAlgorithm.Md5:
                 keyedHashAlgorithm = new HMACMD5(key);
@@ -68,10 +74,10 @@ public static class Hotp
                 keyedHashAlgorithm = new HMACSHA3_512(key);
                 break;
             default:
-                throw new InvalidOperationException($"Algorithm '{hashFunction}' is not supported.");
+                throw new InvalidOperationException($"Algorithm '{hmacAlgorithm}' is not supported.");
         }
 
-        return keyedHashAlgorithm.ComputeHash(data);
+        return keyedHashAlgorithm;
     }
 
     private static uint Truncate(byte[] digest, int tokenLength)

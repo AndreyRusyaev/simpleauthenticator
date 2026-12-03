@@ -36,6 +36,7 @@
 
   <ItemGroup>
     <Using Include="System.CommandLine" />
+    <Using Include="System.Globalization" />
   </ItemGroup>
 
   <ItemGroup>
