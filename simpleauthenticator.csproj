@@ -28,8 +28,8 @@
     <RepositoryUrl>https://github.com/AndreyRusyaev/simpleauthenticator</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
     <PackageTags>otp totp hotp google-authenticator rfc6238 otp-generator rfc4226 one-time-password totp-generator microsoft-authenticator hotp-generator</PackageTags>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/AndreyRusyaev/simpleauthenticator</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageOutputPath>./nupkg</PackageOutputPath>
