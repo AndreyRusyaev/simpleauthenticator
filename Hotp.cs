@@ -10,30 +10,28 @@ public static class Hotp
     public const HmacAlgorithm DefaultHmacAlgorithm = HmacAlgorithm.Sha1;
 
     public static HotpToken Generate(
-        byte[] secretKey,
+        ReadOnlySpan<byte> secretKey,
         long counter,
         int? tokenLength = null,
         HmacAlgorithm? hmacAlgorithm = null)
     {
-        var counterBytes = ToBigEndianBytes(counter);
+        Span<byte> counterBytes = stackalloc byte[8];
+
+        WriteAsBigEndianBytes(counter, counterBytes);
 
         return Generate(secretKey, counterBytes, tokenLength ?? DefaultTokenLength, hmacAlgorithm ?? DefaultHmacAlgorithm);
     }
 
     public static HotpToken Generate(
-        byte[] secretKey,
-        byte[] counterBytes,
+        ReadOnlySpan<byte> secretKey,
+        ReadOnlySpan<byte> counterBytes,
         int tokenLength,
         HmacAlgorithm hmacAlgorithm)
     {
-        ArgumentNullException.ThrowIfNull(secretKey);
-
         if (secretKey.Length == 0)
         {
             throw new ArgumentOutOfRangeException(nameof(secretKey), secretKey.Length, "Secret key should be at least 1 byte length");
         }
-
-        ArgumentNullException.ThrowIfNull(counterBytes);
 
         if (counterBytes.Length != 8)
         {
@@ -52,40 +50,26 @@ public static class Hotp
             tokenLength);
     }
 
-    private static byte[] GenerateDigest(byte[] key, byte[] data, HmacAlgorithm hmacAlgorithm)
+    private static byte[] GenerateDigest(ReadOnlySpan<byte> key, ReadOnlySpan<byte> data, HmacAlgorithm hmacAlgorithm)
     {
-        using var keyedHashAlgorithm = CreateKeyedHashAlgorithm(hmacAlgorithm, key);
-        return keyedHashAlgorithm.ComputeHash(data);
-    }
-
-    private static KeyedHashAlgorithm CreateKeyedHashAlgorithm(HmacAlgorithm hmacAlgorithm, byte[] key)
-    {
-        KeyedHashAlgorithm keyedHashAlgorithm;
         switch (hmacAlgorithm)
         {
             case HmacAlgorithm.Sha1:
-                keyedHashAlgorithm = new HMACSHA1(key);
-                break;
+                return HMACSHA1.HashData(key, data);
             case HmacAlgorithm.Sha2_256:
-                keyedHashAlgorithm = new HMACSHA256(key);
-                break;
+                return HMACSHA256.HashData(key, data);
             case HmacAlgorithm.Sha2_512:
-                keyedHashAlgorithm = new HMACSHA512(key);
-                break;
+                return HMACSHA512.HashData(key, data);
             case HmacAlgorithm.Sha3_256:
-                keyedHashAlgorithm = new HMACSHA3_256(key);
-                break;
+                return HMACSHA3_256.HashData(key, data);
             case HmacAlgorithm.Sha3_512:
-                keyedHashAlgorithm = new HMACSHA3_512(key);
-                break;
+                return HMACSHA3_512.HashData(key, data);
             default:
-                throw new InvalidOperationException($"Algorithm '{hmacAlgorithm}' is not supported.");
+                throw new ArgumentOutOfRangeException(nameof(hmacAlgorithm), $"Algorithm '{hmacAlgorithm}' is not supported.");
         }
-
-        return keyedHashAlgorithm;
     }
 
-    private static uint Truncate(byte[] digest, int tokenLength)
+    private static uint Truncate(ReadOnlySpan<byte> digest, int tokenLength)
     {
         /*
         RFC4226: 
@@ -113,9 +97,13 @@ public static class Hotp
         return token % (uint)Math.Pow(10, tokenLength);
     }
 
-    private static byte[] ToBigEndianBytes(long input)
+    private static void WriteAsBigEndianBytes(long input, Span<byte> bytes)
     {
-        var bytes = new byte[8];
+        if (bytes.Length < 8)
+        {
+            throw new ArgumentOutOfRangeException("Bytes span should be at least 8 bytes long");
+        }
+
         bytes[0] = (byte)(input >> 56);
         bytes[1] = (byte)(input >> 48);
         bytes[2] = (byte)(input >> 40);
@@ -124,6 +112,5 @@ public static class Hotp
         bytes[5] = (byte)(input >> 16);
         bytes[6] = (byte)(input >> 8);
         bytes[7] = (byte)input;
-        return bytes;
     }
 }
