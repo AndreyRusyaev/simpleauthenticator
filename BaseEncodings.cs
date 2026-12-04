@@ -2,7 +2,7 @@
 
 namespace simpleauthenticator;
 
-internal static class BaseEncodings
+public static class BaseEncodings
 {
     private static readonly IReadOnlyDictionary<char, int> Base32Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
     private static readonly IReadOnlyDictionary<char, int> Base64Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
