@@ -40,9 +40,31 @@ public class Base32Tests
     }
 
     [TestMethod]
-    [DataRow("NVSX = G43B")]
-    [DataRow("ABCD 0101")]
-    [DataRow("{}")]
+    [DataRow("0")]
+    [DataRow("1")]
+    [DataRow("8")]
+    [DataRow("9")]
+    [DataRow("-")]
+    [DataRow("_")]
+    [DataRow("{")]
+    [DataRow("}")]
+    [DataRow("!")]
+    [DataRow("#")]
+    public void InvalidBase32SymbolsRejected(string input)
+    {
+        Assert.Throws<FormatException>(() => BaseEncodings.FromBase32String(input));
+    }
+
+    [TestMethod]
+    [DataRow("\0")]                // zero symbol
+    [DataRow("M")]                 // invalid encoded length (1)
+    [DataRow("MYA")]               // invalid encoded length (3)
+    [DataRow("MZXW6Y")]            // invalid encoded length (6)
+    [DataRow("=MY")]               // data after padding
+    [DataRow("M=Y")]
+    [DataRow("MY=A")]
+    [DataRow("MY======A")]         // data after padding
+    [DataRow("NVSX = G43B")]       // data after padding
     public void InvalidInputRejected(string input)
     {
         Assert.Throws<FormatException>(() => BaseEncodings.FromBase32String(input));

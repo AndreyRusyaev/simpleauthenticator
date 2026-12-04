@@ -9,8 +9,9 @@ internal static class BaseEncodings
 
     /// <summary>
     /// Implement base32 encoding with default alphabet. 
-    /// Defined by RFC4448 (https://datatracker.ietf.org/doc/html/rfc4648).
-    /// Input is tolerant to character case and allows space characters anywhere (' ', '\r', '\n\, '\t' ) and does not require padding.
+    /// Defined by RFC4648 (https://datatracker.ietf.org/doc/html/rfc4648).
+    /// Input is tolerant to character case and allows space characters anywhere (' ', '\r', '\n\, '\t' ) and 
+    /// does not require padding symbols ('='). Extra padding is ignored.
     /// E.g. 'NVSXG43BM5SQ====', 'NVSX G43B M5SQ==' and 'nvsx G43B m5sq' considered as a valid and equivalent input.
     /// </summary>
     /// <param name="input"></param>
@@ -52,6 +53,11 @@ internal static class BaseEncodings
             return [];
         }
 
+        if (filteredLength % 8 == 1 || filteredLength % 8 == 3 || filteredLength % 8 == 6)
+        {
+            throw new FormatException($"Filtered input has unexpected length for base32 encoding: {filteredLength}.");
+        }
+
         var destination = new byte[filteredLength * 5 / 8];
         var destinationIndex = 0;
 
@@ -90,8 +96,9 @@ internal static class BaseEncodings
 
     /// <summary>
     /// Implement base64 encoding with default alphabet. 
-    /// Defined by RFC4448 (https://datatracker.ietf.org/doc/html/rfc4648).
-    /// Input allows space characters anywhere (' ', '\r', '\n\, '\t' ) and does not require padding.
+    /// Defined by RFC4648 (https://datatracker.ietf.org/doc/html/rfc4648).
+    /// Input allows space characters anywhere (' ', '\r', '\n\, '\t' ) and 
+    /// does not require padding symbols ('='). Extra padding is ignored.
     /// E.g. 'AAAAAAAA=' and 'AAAA AAAA' considered as a valid and equivalent input.
     /// </summary>
     /// <param name="input"></param>
@@ -130,6 +137,11 @@ internal static class BaseEncodings
         if (filteredLength == 0)
         {
             return [];
+        }
+
+        if (filteredLength % 4 == 1)
+        {
+            throw new FormatException($"Filtered input has unexpected length for base64 encoding: {filteredLength}.");
         }
 
         var destination = new byte[filteredLength * 6 / 8];

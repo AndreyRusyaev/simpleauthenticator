@@ -39,9 +39,27 @@ public class Base64Tests
     }
 
     [TestMethod]
-    [DataRow("bWVz = c2FnZQ")]
-    [DataRow("ABCD #$%")]
-    [DataRow("{}")]
+    [DataRow("-")]
+    [DataRow("_")]
+    [DataRow("{")]
+    [DataRow("}")]
+    [DataRow("!")]
+    [DataRow("#")]
+    public void InvalidBase64SymbolsRejected(string input)
+    {
+        Assert.Throws<FormatException>(() => BaseEncodings.FromBase64String(input));
+    }
+
+    [TestMethod]
+    [DataRow("ABCD #$%")]      // Not allowed symbols
+    [DataRow("ABCD {}")]       // Not allowed symbols
+    [DataRow("Z")]             // invalid length (len % 4 == 1 symbol)
+    [DataRow("ABCDE")]         // invalid length (len % 4 == 1 symbol)
+    [DataRow("=Zg")]           // data after padding
+    [DataRow("Z=g")]           // data after padding
+    [DataRow("Zg=A")]          // data after padding
+    [DataRow("Zg==A")]         // data after padding
+    [DataRow("Zm9v = c2FnZQ")] // data after padding
     public void InvalidInputRejected(string input)
     {
         Assert.Throws<FormatException>(() => BaseEncodings.FromBase64String(input));
