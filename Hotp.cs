@@ -3,7 +3,7 @@
 namespace simpleauthenticator;
 
 /// <summary>
-/// Implements HOTP tokens generation according RFC4226: https://www.rfc-editor.org/rfc/rfc4226.
+/// Implements HOTP tokens generation according to RFC 4226: https://www.rfc-editor.org/rfc/rfc4226.
 /// </summary>
 public static class Hotp
 {
@@ -45,7 +45,7 @@ public static class Hotp
             throw new ArgumentOutOfRangeException(nameof(tokenLength), tokenLength, "Token length must be between 1 and 8");
         }
 
-        // Allocated max possible size of hash
+        // Allocate the maximum possible hash size
         Span<byte> digest = stackalloc byte[64];
 
         int digestLength;
@@ -78,7 +78,7 @@ public static class Hotp
     private static int Truncate(ReadOnlySpan<byte> digest)
     {
         /*
-        RFC4226: 
+        RFC4226:
         5.3.  Generating an HOTP Value
         ...
         The Truncate function performs Step 2 and Step 3, i.e., the dynamic
@@ -105,7 +105,7 @@ public static class Hotp
 
     private static int FastPow10(int multiplier)
     {
-        // Manual unwrap mul operation * 10
+        // Manually unrolled multiplication by 10
         return multiplier switch
         {
             1 => 10,

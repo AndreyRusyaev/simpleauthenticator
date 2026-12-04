@@ -8,11 +8,11 @@ public static class BaseEncodings
     private static readonly IReadOnlyDictionary<char, int> Base64Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
 
     /// <summary>
-    /// Implement base32 encoding with default alphabet. 
+    /// Implement base32 encoding with default alphabet.
     /// Defined by RFC4648 (https://datatracker.ietf.org/doc/html/rfc4648).
-    /// Input is tolerant to character case and allows space characters anywhere (' ', '\r', '\n\, '\t' ) and 
+    /// Input is tolerant of character case and allows space characters anywhere (' ', '\r', '\n', '\t') and
     /// does not require padding symbols ('='). Extra padding is ignored.
-    /// E.g. 'NVSXG43BM5SQ====', 'NVSX G43B M5SQ==' and 'nvsx G43B m5sq' considered as a valid and equivalent input.
+    /// E.g. 'NVSXG43BM5SQ====', 'NVSX G43B M5SQ==' and 'nvsx G43B m5sq' are all considered valid and equivalent inputs.
     /// </summary>
     /// <param name="input"></param>
     /// <returns></returns>
@@ -95,11 +95,11 @@ public static class BaseEncodings
     }
 
     /// <summary>
-    /// Implement base64 encoding with default alphabet. 
+    /// Implement base64 encoding with default alphabet.
     /// Defined by RFC4648 (https://datatracker.ietf.org/doc/html/rfc4648).
-    /// Input allows space characters anywhere (' ', '\r', '\n\, '\t' ) and 
+    /// Input allows space characters anywhere (' ', '\r', '\n', '\t') and
     /// does not require padding symbols ('='). Extra padding is ignored.
-    /// E.g. 'AAAAAAAA=' and 'AAAA AAAA' considered as a valid and equivalent input.
+    /// E.g. 'AAAAAAAA=' and 'AAAA AAAA' are all considered valid and equivalent inputs.
     /// </summary>
     /// <param name="input"></param>
     /// <returns></returns>

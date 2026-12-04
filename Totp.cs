@@ -1,7 +1,7 @@
 ﻿namespace simpleauthenticator;
 
 /// <summary>
-/// Implements TOTP tokens generation according RFC6238: https://www.rfc-editor.org/rfc/rfc6238.
+/// Implements TOTP tokens generation according to RFC 6238: https://www.rfc-editor.org/rfc/rfc6238.
 /// </summary>
 public static class Totp
 {

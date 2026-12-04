@@ -13,7 +13,7 @@ Ensure that .NET 10.0 or later is installed
 dotnet --version
 ```
 
-Clone repository and run `totp` or `hotp` command:
+Clone the repository and run the `totp` or `hotp` command:
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
