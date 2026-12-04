@@ -8,5 +8,5 @@ public readonly struct TotpToken(int tokenValue, int tokenLength, TimeSpan lifeT
 
     public TimeSpan LifeTime { get; } = lifeTime;
 
-    public string FormattedValue => Value.ToString("d" + Length.ToString(), CultureInfo.InvariantCulture);
+    public string FormattedValue => Value.ToString($"d{Length}", CultureInfo.InvariantCulture);
 }

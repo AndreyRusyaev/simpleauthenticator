@@ -6,5 +6,5 @@ public readonly struct HotpToken(int tokenValue, int tokenLength)
 
     public int Length { get; } = tokenLength;
 
-    public string FormattedValue => Value.ToString("d" + Length.ToString(), CultureInfo.InvariantCulture);
+    public string FormattedValue => Value.ToString($"d{Length}", CultureInfo.InvariantCulture);
 }

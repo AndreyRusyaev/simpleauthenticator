@@ -1,4 +1,6 @@
-﻿namespace simpleauthenticator;
+﻿using System.Buffers.Binary;
+
+namespace simpleauthenticator;
 
 /// <summary>
 /// Implements HOTP tokens generation according RFC4226: https://www.rfc-editor.org/rfc/rfc4226.
@@ -17,7 +19,7 @@ public static class Hotp
     {
         Span<byte> counterBytes = stackalloc byte[8];
 
-        WriteAsBigEndianBytes(counter, counterBytes);
+        BinaryPrimitives.WriteInt64BigEndian(counterBytes, counter);
 
         return Generate(secretKey, counterBytes, tokenLength ?? DefaultTokenLength, hmacAlgorithm ?? DefaultHmacAlgorithm);
     }
@@ -43,33 +45,37 @@ public static class Hotp
             throw new ArgumentOutOfRangeException(nameof(tokenLength), tokenLength, "Token length must be between 1 and 8");
         }
 
-        var transformResult = GenerateDigest(secretKey, counterBytes, hmacAlgorithm);
+        // Allocated max possible size of hash
+        Span<byte> digest = stackalloc byte[64];
 
-        return new HotpToken(
-            (int)Truncate(transformResult, tokenLength),
-            tokenLength);
-    }
-
-    private static byte[] GenerateDigest(ReadOnlySpan<byte> key, ReadOnlySpan<byte> data, HmacAlgorithm hmacAlgorithm)
-    {
+        int digestLength;
         switch (hmacAlgorithm)
         {
             case HmacAlgorithm.Sha1:
-                return HMACSHA1.HashData(key, data);
+                digestLength = HMACSHA1.HashData(secretKey, counterBytes, digest);
+                break;
             case HmacAlgorithm.Sha2_256:
-                return HMACSHA256.HashData(key, data);
+                digestLength = HMACSHA256.HashData(secretKey, counterBytes, digest);
+                break;
             case HmacAlgorithm.Sha2_512:
-                return HMACSHA512.HashData(key, data);
+                digestLength = HMACSHA512.HashData(secretKey, counterBytes, digest);
+                break;
             case HmacAlgorithm.Sha3_256:
-                return HMACSHA3_256.HashData(key, data);
+                digestLength = HMACSHA3_256.HashData(secretKey, counterBytes, digest);
+                break;
             case HmacAlgorithm.Sha3_512:
-                return HMACSHA3_512.HashData(key, data);
+                digestLength = HMACSHA3_512.HashData(secretKey, counterBytes, digest);
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(hmacAlgorithm), $"Algorithm '{hmacAlgorithm}' is not supported.");
         }
+
+        return new HotpToken(
+            Truncate(digest[..digestLength]) % FastPow10(tokenLength),
+            tokenLength);
     }
 
-    private static uint Truncate(ReadOnlySpan<byte> digest, int tokenLength)
+    private static int Truncate(ReadOnlySpan<byte> digest)
     {
         /*
         RFC4226: 
@@ -94,23 +100,23 @@ public static class Hotp
             | (uint)((digest[offset + 2] & 0xff) << 8)
             | (uint)(digest[offset + 3] & 0xff);
 
-        return token % (uint)Math.Pow(10, tokenLength);
+        return (int)token;
     }
 
-    private static void WriteAsBigEndianBytes(long input, Span<byte> bytes)
+    private static int FastPow10(int multiplier)
     {
-        if (bytes.Length < 8)
+        // Manual unwrap mul operation * 10
+        return multiplier switch
         {
-            throw new ArgumentOutOfRangeException("Bytes span should be at least 8 bytes long");
-        }
-
-        bytes[0] = (byte)(input >> 56);
-        bytes[1] = (byte)(input >> 48);
-        bytes[2] = (byte)(input >> 40);
-        bytes[3] = (byte)(input >> 32);
-        bytes[4] = (byte)(input >> 24);
-        bytes[5] = (byte)(input >> 16);
-        bytes[6] = (byte)(input >> 8);
-        bytes[7] = (byte)input;
+            1 => 10,
+            2 => 100,
+            3 => 1_000,
+            4 => 10_000,
+            5 => 100_000,
+            6 => 1_000_000,
+            7 => 10_000_000,
+            8 => 100_000_000,
+            _ => throw new ArgumentOutOfRangeException(nameof(multiplier), multiplier, "Value must be between 1 and 8.")
+        };
     }
 }
