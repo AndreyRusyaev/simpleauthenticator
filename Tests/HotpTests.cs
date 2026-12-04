@@ -23,6 +23,15 @@ public class HotpTests
     }
 
     [TestMethod]
+    public void EmptySecretKey_ShouldBeRejected()
+    {
+        byte[] secretKey = [];
+        long counter = 123456;
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => Hotp.Generate(secretKey, counter));
+    }
+
+    [TestMethod]
     [DataRow(0, 755224)]
     [DataRow(1, 287082)]
     [DataRow(2, 359152)]

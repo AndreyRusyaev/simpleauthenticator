@@ -7,52 +7,43 @@ namespace simpleauthenticator.Tests;
 public class Base64Tests
 {
     [TestMethod]
-    public void CanProperlyDecode()
+    [DataRow("", "")]
+    [DataRow("", " \t\r\n")]
+    [DataRow("f", "Zg==")]
+    [DataRow("fo", "Zm8=")]
+    [DataRow("foo", "Zm9v")]
+    [DataRow("foob", "Zm9vYg==")]
+    [DataRow("fooba", "Zm9vYmE=")]
+    [DataRow("foobar", "Zm9vYmFy")]
+    [DataRow("message", "bWVzc2FnZQ==")]
+    public void CanProperlyDecode(string expected, string input)
     {
         // https://datatracker.ietf.org/doc/html/rfc4648#section-10
-        var testCases = new List<(string, string)>
-        {
-            ("", ""),
-            ("f", "Zg=="),
-            ("fo", "Zm8="),
-            ("foo", "Zm9v"),
-            ("foob", "Zm9vYg=="),
-            ("fooba", "Zm9vYmE="),
-            ("foobar", "Zm9vYmFy"),
-            ("message", "bWVzc2FnZQ==")
-        };
 
-        foreach (var testCase in testCases)
-        {
-            var input = testCase.Item2;
-            var expectedResult = testCase.Item1;
-
-            var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase64String(input));
-
-            Assert.AreEqual(expectedResult, actualResult, "TestCase failed.");
-        }
+        var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase64String(input));
+        Assert.AreEqual(expected, actualResult);
     }
 
     [TestMethod]
-    public void CanProperlyDecodeWithSpacesAndWithoutPadding()
+    [DataRow("message", "bWVzc2FnZQ==")]
+    [DataRow("message", "bWVz c2Fn ZQ==")]
+    [DataRow("message", "bWVzc2FnZQ")]
+    [DataRow("message", "bWVz c2Fn ZQ")]
+    [DataRow("message", "bWVz\nc2Fn\t ZQ       ")]
+    [DataRow("message", "bWVz\tc2Fn\rZQ\n==  ")]
+    public void CanProperlyDecodeWithSpacesAndWithoutPadding(string expected, string input)
     {
-        var testCases = new List<(string, string)>
-        {
-            ("message", "bWVzc2FnZQ=="),
-            ("message", "bWVz c2Fn ZQ=="),
-            ("message", "bWVzc2FnZQ"),
-            ("message", "bWVz c2Fn ZQ"),
-            ("message", "bWVz\nc2Fn\t ZQ       "),
-        };
+        var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase64String(input));
 
-        foreach (var testCase in testCases)
-        {
-            var input = testCase.Item2;
-            var expectedResult = testCase.Item1;
+        Assert.AreEqual(expected, actualResult);
+    }
 
-            var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase64String(input));
-
-            Assert.AreEqual(expectedResult, actualResult, "TestCase failed.");
-        }
+    [TestMethod]
+    [DataRow("bWVz = c2FnZQ")]
+    [DataRow("ABCD #$%")]
+    [DataRow("{}")]
+    public void InvalidInputRejected(string input)
+    {
+        Assert.Throws<FormatException>(() => BaseEncodings.FromBase64String(input));
     }
 }

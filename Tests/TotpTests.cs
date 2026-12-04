@@ -7,20 +7,21 @@ namespace simpleauthenticator.Tests;
 public class TotpTests
 {
     [TestMethod]
-    public void GenerateBasicTotpToken()
+    [DataRow(8, 88855042)]
+    [DataRow(7, 8855042)]
+    [DataRow(6, 855042)]
+    [DataRow(5, 55042)]
+    [DataRow(4, 5042)]
+    [DataRow(3, 42)]
+    [DataRow(2, 42)]
+    [DataRow(1, 2)]
+    public void GenerateBasicTotpToken(int tokenLength, int expectedToken)
     {
         byte[] secretKey = BaseEncodings.FromBase32String("ABCD EFGH IJKL");
         DateTimeOffset initialDateTime =
             new(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        Assert.AreEqual(88855042, Totp.Generate(secretKey, initialDateTime, tokenLength: 8).Value);
-        Assert.AreEqual(8855042, Totp.Generate(secretKey, initialDateTime, tokenLength: 7).Value);
-        Assert.AreEqual(855042, Totp.Generate(secretKey, initialDateTime, tokenLength: 6).Value);
-        Assert.AreEqual(55042, Totp.Generate(secretKey, initialDateTime, tokenLength: 5).Value);
-        Assert.AreEqual(5042, Totp.Generate(secretKey, initialDateTime, tokenLength: 4).Value);
-        Assert.AreEqual(42, Totp.Generate(secretKey, initialDateTime, tokenLength: 3).Value);
-        Assert.AreEqual(42, Totp.Generate(secretKey, initialDateTime, tokenLength: 2).Value);
-        Assert.AreEqual(2, Totp.Generate(secretKey, initialDateTime, tokenLength: 1).Value);
+        Assert.AreEqual(expectedToken, Totp.Generate(secretKey, tokenLength, initialDateTime).Value);
     }
 
     [TestMethod]
@@ -36,9 +37,9 @@ public class TotpTests
 
         var actualToken = Totp.Generate(
             secretKey,
-            TimeSpan.FromSeconds(initialDateTimeInSeconds),
-            timeStepInSeconds: 30,
             tokenLength: 8,
+            currentTime: TimeSpan.FromSeconds(initialDateTimeInSeconds),
+            timeStepInSeconds: 30,
             hmacAlgorithm: HmacAlgorithm.Sha1);
 
         Assert.AreEqual(expectedToken, actualToken.Value);
@@ -57,9 +58,9 @@ public class TotpTests
 
         var actualToken = Totp.Generate(
             secretKey,
+            tokenLength: 8,
             TimeSpan.FromSeconds(initialDateTimeInSeconds),
             timeStepInSeconds: 30,
-            tokenLength: 8,
             hmacAlgorithm: HmacAlgorithm.Sha2_256);
 
         Assert.AreEqual(expectedToken, actualToken.Value);
@@ -78,9 +79,9 @@ public class TotpTests
 
         var actualToken = Totp.Generate(
             secretKey,
+            tokenLength: 8,
             TimeSpan.FromSeconds(initialDateTimeInSeconds),
             timeStepInSeconds: 30,
-            tokenLength: 8,
             hmacAlgorithm: HmacAlgorithm.Sha2_512);
 
         Assert.AreEqual(expectedToken, actualToken.Value);

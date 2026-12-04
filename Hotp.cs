@@ -22,22 +22,20 @@ public static class Hotp
 
     public static HotpToken Generate(
         byte[] secretKey,
-        long counter,
-        int tokenLength = DefaultTokenLength,
-        HmacAlgorithm hmacAlgorithm = DefaultHmacAlgorithm)
-    {
-        var counterBytes = ToBigEndianBytes(counter);
-
-        return Generate(secretKey, counterBytes, tokenLength, hmacAlgorithm);
-    }
-
-    public static HotpToken Generate(
-        byte[] secretKey,
         byte[] counterBytes,
-        int tokenLength = DefaultTokenLength,
-        HmacAlgorithm hmacAlgorithm = DefaultHmacAlgorithm)
+        int tokenLength,
+        HmacAlgorithm hmacAlgorithm)
     {
-        if (counterBytes.Length > 8)
+        ArgumentNullException.ThrowIfNull(secretKey);
+
+        if (secretKey.Length == 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(secretKey), secretKey.Length, "Secret key should be at least 1 byte length");
+        }
+
+        ArgumentNullException.ThrowIfNull(counterBytes);
+
+        if (counterBytes.Length != 8)
         {
             throw new ArgumentOutOfRangeException(nameof(counterBytes), counterBytes.Length, "Counter byte array size must be exactly 8 bytes");
         }

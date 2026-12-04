@@ -18,13 +18,30 @@ internal static class BaseEncodings
     /// <exception cref="FormatException"></exception>
     public static byte[] FromBase32String(string input)
     {
+        ArgumentNullException.ThrowIfNull(input);
+
         int filteredLength = 0;
-        foreach (var ch in input)
+        bool paddingStarted = false;
+        for (var inputIndex = 0; inputIndex < input.Length; inputIndex += 1)
         {
-            if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '=')
+            char ch = input[inputIndex];
+
+            if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')
             {
-                // Skip all whitespaces, line separators and padding symbols
+                // Skip all whitespaces, line separators
                 continue;
+            }
+
+            if (ch == '=')
+            {
+                // Skip trailing padding
+                paddingStarted = true;
+                continue;
+            }
+
+            if (paddingStarted)
+            {
+                throw new FormatException($"Invalid padding symbol detected at {inputIndex} position.");
             }
 
             filteredLength += 1;
@@ -32,7 +49,7 @@ internal static class BaseEncodings
 
         if (filteredLength == 0)
         {
-            return Array.Empty<byte>();
+            return [];
         }
 
         var destination = new byte[filteredLength * 5 / 8];
@@ -40,7 +57,7 @@ internal static class BaseEncodings
 
         var buffer = 0;
         var bitsLeft = 0;
-        for (var inputIndex = 0; inputIndex < input.Length; inputIndex++)
+        for (var inputIndex = 0; inputIndex < input.Length; inputIndex += 1)
         {
             char ch = input[inputIndex];
 
@@ -62,7 +79,8 @@ internal static class BaseEncodings
             bitsLeft += 5;
             if (bitsLeft >= 8)
             {
-                destination[destinationIndex++] = (byte)(buffer >> (bitsLeft - 8));
+                destination[destinationIndex] = (byte)(buffer >> (bitsLeft - 8));
+                destinationIndex += 1;
                 bitsLeft -= 8;
             }
         }
@@ -81,13 +99,29 @@ internal static class BaseEncodings
     /// <exception cref="FormatException"></exception>
     public static byte[] FromBase64String(string input)
     {
+        ArgumentNullException.ThrowIfNull(input);
+
         int filteredLength = 0;
-        foreach (var ch in input)
+        bool paddingStarted = false;
+        for (var inputIndex = 0; inputIndex < input.Length; inputIndex += 1)
         {
-            if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '=')
+            char ch = input[inputIndex];
+            if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')
             {
-                // Skip all whitespaces, line separators and padding symbols
+                // Skip all whitespaces and line separators
                 continue;
+            }
+
+            if (ch == '=')
+            {
+                // Skip trailing padding
+                paddingStarted = true;
+                continue;
+            }
+
+            if (paddingStarted)
+            {
+                throw new FormatException($"Invalid padding symbol detected at {inputIndex} position.");
             }
 
             filteredLength += 1;
@@ -95,7 +129,7 @@ internal static class BaseEncodings
 
         if (filteredLength == 0)
         {
-            return Array.Empty<byte>();
+            return [];
         }
 
         var destination = new byte[filteredLength * 6 / 8];
@@ -103,7 +137,7 @@ internal static class BaseEncodings
 
         var buffer = 0;
         var bitsLeft = 0;
-        for (var inputIndex = 0; inputIndex < input.Length; inputIndex++)
+        for (var inputIndex = 0; inputIndex < input.Length; inputIndex += 1)
         {
             char ch = input[inputIndex];
 
@@ -123,7 +157,8 @@ internal static class BaseEncodings
             bitsLeft += 6;
             if (bitsLeft >= 8)
             {
-                destination[destinationIndex++] = (byte)(buffer >> (bitsLeft - 8));
+                destination[destinationIndex] = (byte)(buffer >> (bitsLeft - 8));
+                destinationIndex += 1;
                 bitsLeft -= 8;
             }
         }
@@ -134,7 +169,7 @@ internal static class BaseEncodings
     private static IReadOnlyDictionary<char, int> BuildAlphabetLookupTable(string alphabet)
     {
         var dict = new Dictionary<char, int>(alphabet.Length);
-        for (int index = 0; index < alphabet.Length; index++)
+        for (int index = 0; index < alphabet.Length; index += 1)
         {
             dict.Add(alphabet[index], index);
         }

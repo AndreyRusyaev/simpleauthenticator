@@ -17,7 +17,7 @@ Command CreateTotpCommand()
 
     Option<string?> secretKeyInBase64Option = new("--secretkey-base64", "--secretkey64", "-s64")
     {
-        Description = "Base64 encoded secret key (whitespaces allowed, '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='."
+        Description = "Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='."
     };
 
     Option<int?> timeStepOption = new("--time-step", "--period")
@@ -67,8 +67,8 @@ Command CreateTotpCommand()
             return GenerateTotp(
                 parseResult.GetValue(secretKeyInBase32Option),
                 parseResult.GetValue(secretKeyInBase64Option),
-                parseResult.GetValue(timeStepOption),
                 parseResult.GetValue(tokenLengthOption),
+                parseResult.GetValue(timeStepOption),
                 parseResult.GetValue(hmacAlgorithmOption));
         });
 
@@ -182,8 +182,8 @@ byte[] DecodeSecretKey(string? base32EncodedSecretKey, string? base64EncodedSecr
 int GenerateTotp(
     string? base32EncodedSecretKey,
     string? base64EncodedSecretKey,
-    int? timeStepInSeconds,
     int? tokenLength,
+    int? timeStepInSeconds,
     HmacAlgorithm? hmacAlgorithm)
 {
     byte[] secretKey;
@@ -199,7 +199,7 @@ int GenerateTotp(
 
     try
     {
-        var token = Totp.Generate(secretKey, timeStepInSeconds, tokenLength, hmacAlgorithm);
+        var token = Totp.Generate(secretKey, tokenLength, timeStepInSeconds, hmacAlgorithm);
 
         Console.WriteLine(
             "Token: {0} (valid for {1} {2}).",

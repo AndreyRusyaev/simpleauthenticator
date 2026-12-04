@@ -7,54 +7,44 @@ namespace simpleauthenticator.Tests;
 public class Base32Tests
 {
     [TestMethod]
-    public void CanProperlyDecodeBase32()
+    [DataRow("", "")]
+    [DataRow("", " \t\r\n")]
+    [DataRow("f", "MY")]
+    [DataRow("fo", "MZXQ====")]
+    [DataRow("foo", "MZXW6===")]
+    [DataRow("foob", "MZXW6YQ=")]
+    [DataRow("fooba", "MZXW6YTB")]
+    [DataRow("foobar", "MZXW6YTBOI======")]
+    [DataRow("message", "NVSXG43BM5SQ====")]
+    [DataRow("message", "NVSX\tG43B\rM5SQ\n====")]
+    public void CanProperlyDecodeBase32(string expected, string input)
     {
         // https://datatracker.ietf.org/doc/html/rfc4648#section-10
-        var testCases = new List<(string, string)>
-        {
-            ("", ""),
-            ("f", "MY"),
-            ("fo", "MZXQ===="),
-            ("foo", "MZXW6==="),
-            ("foob", "MZXW6YQ="),
-            ("fooba", "MZXW6YTB"),
-            ("foobar", "MZXW6YTBOI======"),
-            ("message", "NVSXG43BM5SQ====")
-        };
-
-        foreach (var testCase in testCases)
-        {
-            var input = testCase.Item2;
-            var expectedResult = testCase.Item1;
-
-            var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase32String(input));
-
-            Assert.AreEqual(expectedResult, actualResult, "TestCase failed.");
-        }
+        var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase32String(input));
+        Assert.AreEqual(expected, actualResult);
     }
 
     [TestMethod]
-    public void CanProperlyDecodeWithSpacesAndWithoutPadding()
+    [DataRow("message", "NVSXG43BM5SQ====")]
+    [DataRow("message", "NVSX G43B M5SQ====")]
+    [DataRow("message", "NVSX G43B M5SQ")]
+    [DataRow("message", "nvsxg43bm5sq====")]
+    [DataRow("message", "nvsxg43bm5sq")]
+    [DataRow("message", "nvsx g43b m5sq")]
+    [DataRow("message", "NVSX\ng43b\tM5SQ     ")]
+    public void CanProperlyDecodeWithSpacesAndWithoutPadding(string expected, string input)
     {
-        var testCases = new List<(string, string)>
-        {
-            ("message", "NVSXG43BM5SQ===="),
-            ("message", "NVSX G43B M5SQ===="),
-            ("message", "NVSX G43B M5SQ"),
-            ("message", "nvsxg43bm5sq===="),
-            ("message", "nvsxg43bm5sq"),
-            ("message", "nvsx g43b m5sq"),
-            ("message", "NVSX\ng43b\tM5SQ     "),
-        };
+        var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase32String(input));
 
-        foreach (var testCase in testCases)
-        {
-            var input = testCase.Item2;
-            var expectedResult = testCase.Item1;
+        Assert.AreEqual(expected, actualResult, "TestCase failed.");
+    }
 
-            var actualResult = Encoding.UTF8.GetString(BaseEncodings.FromBase32String(input));
-
-            Assert.AreEqual(expectedResult, actualResult, "TestCase failed.");
-        }
+    [TestMethod]
+    [DataRow("NVSX = G43B")]
+    [DataRow("ABCD 0101")]
+    [DataRow("{}")]
+    public void InvalidInputRejected(string input)
+    {
+        Assert.Throws<FormatException>(() => BaseEncodings.FromBase32String(input));
     }
 }
