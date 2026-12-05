@@ -20,53 +20,24 @@ public static class Totp
         return Generate(
             secretKey,
             tokenLength,
-            currentTime: (DateTimeOffset?)null,
+            currentTime: null,
             timeStepInSeconds,
             hmacAlgorithm);
     }
 
     public static TotpToken Generate(
         ReadOnlySpan<byte> secretKey,
-        int? tokenLength = null,
-        DateTimeOffset? currentTime = null,
+        int? tokenLength,
+        DateTimeOffset? currentTime,
         int? timeStepInSeconds = null,
         HmacAlgorithm? hmacAlgorithm = null)
     {
         return Generate(
             secretKey,
             tokenLength ?? DefaultTokenLength,
-            currentTime ?? DateTimeOffset.UtcNow,
+            (currentTime ?? DateTimeOffset.UtcNow).ToUniversalTime() - DateTimeOffset.UnixEpoch,
             timeStepInSeconds ?? DefaultTimeStepInSeconds,
             hmacAlgorithm ?? DefaultHmacAlgorithm);
-    }
-
-    public static TotpToken Generate(
-        ReadOnlySpan<byte> secretKey,
-        int tokenLength,
-        int timeStepInSeconds,
-        HmacAlgorithm hmacAlgorithm)
-    {
-        return Generate(
-            secretKey,
-            tokenLength,
-            DateTimeOffset.UtcNow - DateTimeOffset.UnixEpoch,
-            timeStepInSeconds,
-            hmacAlgorithm);
-    }
-
-    public static TotpToken Generate(
-        ReadOnlySpan<byte> secretKey,
-        int tokenLength,
-        DateTimeOffset currentTime,
-        int timeStepInSeconds,
-        HmacAlgorithm hmacAlgorithm)
-    {
-        return Generate(
-            secretKey,
-            tokenLength,
-            currentTime.ToUniversalTime() - DateTimeOffset.UnixEpoch,
-            timeStepInSeconds,
-            hmacAlgorithm);
     }
 
     public static TotpToken Generate(

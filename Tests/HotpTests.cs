@@ -32,6 +32,39 @@ public class HotpTests
     }
 
     [TestMethod]
+    [DataRow(0)]
+    [DataRow(7)]
+    [DataRow(9)]
+    public void InvalidCounterSize_ShouldBeRejected(int counterSize)
+    {
+        byte[] secretKey = Encoding.ASCII.GetBytes("12345678901234567890");
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Hotp.Generate(secretKey, new byte[counterSize], 6, HmacAlgorithm.Sha1));
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(-1)]
+    [DataRow(9)]
+    public void InvalidTokenLength_ShouldBeRejected(int tokenLength)
+    {
+        byte[] secretKey = Encoding.ASCII.GetBytes("12345678901234567890");
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Hotp.Generate(secretKey, 123456, tokenLength));
+    }
+
+    [TestMethod]
+    public void InvalidHmacAlgorithm_ShouldBeRejected()
+    {
+        byte[] secretKey = Encoding.ASCII.GetBytes("12345678901234567890");
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Hotp.Generate(secretKey, 123456, 6, (HmacAlgorithm)int.MaxValue));
+    }
+
+    [TestMethod]
     [DataRow(0, 755224)]
     [DataRow(1, 287082)]
     [DataRow(2, 359152)]

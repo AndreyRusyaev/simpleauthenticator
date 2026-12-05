@@ -6,6 +6,8 @@ namespace simpleauthenticator.Tests;
 [TestClass]
 public class TotpTests
 {
+    private static readonly byte[] ValidSecretKey = BaseEncodings.FromBase32String("ABCD EFGH IJKL");
+
     [TestMethod]
     [DataRow(8, 88855042)]
     [DataRow(7, 8855042)]
@@ -15,13 +17,57 @@ public class TotpTests
     [DataRow(3, 42)]
     [DataRow(2, 42)]
     [DataRow(1, 2)]
-    public void GenerateBasicTotpToken(int tokenLength, int expectedToken)
+    public void SpecificKeyAndTime_Success(int tokenLength, int expectedToken)
     {
-        byte[] secretKey = BaseEncodings.FromBase32String("ABCD EFGH IJKL");
-        DateTimeOffset initialDateTime =
-            new(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var secretKey = BaseEncodings.FromBase32String("ABCD EFGH IJKL");
+        var currentTime = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        Assert.AreEqual(expectedToken, Totp.Generate(secretKey, tokenLength, initialDateTime).Value);
+        var actualToken = Totp.Generate(secretKey, tokenLength, currentTime);
+
+        Assert.AreEqual(expectedToken, actualToken.Value);
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(-30)]
+    public void InvalidTimeStep_ShouldBeRejected(int timeStepInSeconds)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, TimeSpan.FromSeconds(59), timeStepInSeconds, Totp.DefaultHmacAlgorithm));
+    }
+
+    [TestMethod]
+    public void NegativeCurrentTime_ShouldBeRejected()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, TimeSpan.FromSeconds(-1), Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm));
+    }
+
+    [TestMethod]
+    public void CurrentTimeBeforeUnixEpoch_ShouldBeRejected()
+    {
+        DateTimeOffset beforeUnixEpoch = new(1969, 12, 31, 23, 59, 59, TimeSpan.Zero);
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, null, beforeUnixEpoch));
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(9)]
+    public void InvalidTokenLength_ShouldBeRejected(int tokenLength)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, tokenLength));
+    }
+
+    [TestMethod]
+    public void EmptySecretKey_ShouldBeRejected()
+    {
+        byte[] secretKey = [];
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(secretKey));
     }
 
     [TestMethod]
