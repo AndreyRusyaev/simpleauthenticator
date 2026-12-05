@@ -53,6 +53,11 @@ internal static class HotpCommand
         return command;
     }
 
+    public static string FormatSuccessMessage(HotpToken hotpToken)
+    {
+        return string.Format("Token: {0}.", hotpToken.FormattedValue);
+    }
+
     private static int GenerateHotp(
         byte[] secretKey,
         long counter,
@@ -64,7 +69,7 @@ internal static class HotpCommand
         {
             var token = Hotp.Generate(secretKey, counter, tokenLength, hmacAlgorithm);
 
-            invocationConfiguration.Output.WriteLine("Token: {0}.", token.FormattedValue);
+            invocationConfiguration.Output.WriteLine(FormatSuccessMessage(token));
         }
         catch (Exception ex)
         {

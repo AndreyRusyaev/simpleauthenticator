@@ -53,6 +53,15 @@ internal static class TotpCommand
         return command;
     }
 
+    public static string FormatSuccessMessage(TotpToken totpToken)
+    {
+        return string.Format(
+            "Token: {0} (valid for {1} {2}).",
+            totpToken.FormattedValue,
+            totpToken.LifeTime.TotalSeconds,
+            totpToken.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+    }
+
     private static int GenerateTotp(
         byte[] secretKey,
         int? tokenLength,
@@ -65,11 +74,7 @@ internal static class TotpCommand
         {
             var token = Totp.Generate(secretKey, tokenLength, timeStepInSeconds, hmacAlgorithm, timeProvider);
 
-            invocationConfiguration.Output.WriteLine(
-                "Token: {0} (valid for {1} {2}).",
-                token.FormattedValue,
-                token.LifeTime.TotalSeconds,
-                token.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+            invocationConfiguration.Output.WriteLine(FormatSuccessMessage(token));
         }
         catch (Exception ex)
         {
