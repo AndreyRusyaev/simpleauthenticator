@@ -15,14 +15,16 @@ public static class Totp
         ReadOnlySpan<byte> secretKey,
         int? tokenLength = null,
         int? timeStepInSeconds = null,
-        HmacAlgorithm? hmacAlgorithm = null)
+        HmacAlgorithm? hmacAlgorithm = null,
+        TimeProvider? timeProvider = null)
     {
         return Generate(
             secretKey,
             tokenLength,
             currentTime: null,
             timeStepInSeconds,
-            hmacAlgorithm);
+            hmacAlgorithm,
+            timeProvider);
     }
 
     public static TotpToken Generate(
@@ -30,12 +32,17 @@ public static class Totp
         int? tokenLength,
         DateTimeOffset? currentTime,
         int? timeStepInSeconds = null,
-        HmacAlgorithm? hmacAlgorithm = null)
+        HmacAlgorithm? hmacAlgorithm = null,
+        TimeProvider? timeProvider = null)
     {
+        DateTimeOffset currentTimeInUtc =
+            currentTime == null ? (timeProvider ?? TimeProvider.System).GetUtcNow() : currentTime.Value.ToUniversalTime();
+        var timeSinceUnixEpoch = currentTimeInUtc - DateTime.UnixEpoch;
+
         return Generate(
             secretKey,
             tokenLength ?? DefaultTokenLength,
-            (currentTime ?? DateTimeOffset.UtcNow).ToUniversalTime() - DateTimeOffset.UnixEpoch,
+            timeSinceUnixEpoch,
             timeStepInSeconds ?? DefaultTimeStepInSeconds,
             hmacAlgorithm ?? DefaultHmacAlgorithm);
     }
@@ -43,15 +50,15 @@ public static class Totp
     public static TotpToken Generate(
         ReadOnlySpan<byte> secretKey,
         int tokenLength,
-        TimeSpan currentTime,
+        TimeSpan timeSinceUnixEpoch,
         int timeStepInSeconds,
         HmacAlgorithm hmacAlgorithm)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(currentTime, TimeSpan.Zero);
+        ArgumentOutOfRangeException.ThrowIfLessThan(timeSinceUnixEpoch, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeStepInSeconds, 0);
 
-        var timeSteps = (long)Math.Floor(currentTime.TotalSeconds / timeStepInSeconds);
-        var timeStepRemaining = (int)Math.Floor(currentTime.TotalSeconds % timeStepInSeconds);
+        var timeSteps = (long)Math.Floor(timeSinceUnixEpoch.TotalSeconds / timeStepInSeconds);
+        var timeStepRemaining = (int)Math.Floor(timeSinceUnixEpoch.TotalSeconds % timeStepInSeconds);
 
         var hotpToken = Hotp.Generate(secretKey, timeSteps, tokenLength, hmacAlgorithm);
         var lifeTime = TimeSpan.FromSeconds(timeStepInSeconds - timeStepRemaining);

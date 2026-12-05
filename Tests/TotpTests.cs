@@ -84,7 +84,7 @@ public class TotpTests
         var actualToken = Totp.Generate(
             secretKey,
             tokenLength: 8,
-            currentTime: TimeSpan.FromSeconds(initialDateTimeInSeconds),
+            timeSinceUnixEpoch: TimeSpan.FromSeconds(initialDateTimeInSeconds),
             timeStepInSeconds: 30,
             hmacAlgorithm: HmacAlgorithm.Sha1);
 

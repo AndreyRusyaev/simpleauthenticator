@@ -1,0 +1,76 @@
+namespace simpleauthenticator;
+
+internal static class SecretKeys
+{
+    private static readonly Option<string?> SecretKeyInBase32Option = new("--secretkey-base32", "--secretkey", "-s")
+    {
+        Description = "Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'."
+    };
+
+    private static readonly Option<string?> SecretKeyInBase64Option = new("--secretkey-base64", "--secretkey64", "-s64")
+    {
+        Description = "Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='."
+    };
+
+    public static void AddSecretKeyOptions(Command command)
+    {
+        command.Options.Add(SecretKeyInBase32Option);
+        command.Options.Add(SecretKeyInBase64Option);
+
+        command.Validators.Add(
+            commandResult =>
+            {
+                bool hasSecretKeyInBase32 = commandResult.GetResult(SecretKeyInBase32Option) is not null;
+                bool hasSecretKeyInBase64 = commandResult.GetResult(SecretKeyInBase64Option) is not null;
+
+                if (!hasSecretKeyInBase32 && !hasSecretKeyInBase64)
+                {
+                    commandResult.AddError($"Option '{SecretKeyInBase32Option.Name}' or '{SecretKeyInBase64Option.Name}' must be specified.");
+                }
+
+                if (hasSecretKeyInBase32 && hasSecretKeyInBase64)
+                {
+                    commandResult.AddError($"Options '{SecretKeyInBase32Option.Name}' and '{SecretKeyInBase64Option.Name}' cannot be used together.");
+                }
+            });
+    }
+
+    public static byte[] DecodeSecretKey(ParseResult parseResult)
+    {
+        var base32EncodedSecretKey = parseResult.GetValue(SecretKeyInBase32Option);
+        var base64EncodedSecretKey = parseResult.GetValue(SecretKeyInBase64Option);
+
+        byte[] secretKey;
+
+        if (base32EncodedSecretKey != null)
+        {
+            try
+            {
+                secretKey =
+                    BaseEncodings.FromBase32String(base32EncodedSecretKey);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Base32 encoded secret key invalid", ex);
+            }
+        }
+        else if (base64EncodedSecretKey != null)
+        {
+            try
+            {
+                secretKey =
+                    BaseEncodings.FromBase64String(base64EncodedSecretKey);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Base64 encoded secret key invalid", ex);
+            }
+        }
+        else
+        {
+            throw new ArgumentException("Base32 or Base64 encoded key should be specified");
+        }
+
+        return secretKey;
+    }
+}

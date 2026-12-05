@@ -1,0 +1,77 @@
+namespace simpleauthenticator;
+
+internal static class HotpCommand
+{
+    public static Command Create()
+    {
+        Option<long> counterOption = new("--counter", "-c")
+        {
+            Description = @"8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).",
+            Required = true
+        };
+
+        Option<int?> tokenLengthOption = new("--token-length", "-l")
+        {
+            Description = "Token length. Default: 6."
+        };
+
+        Option<HmacAlgorithm?> hmacAlgorithmOption = new("--hmac", "-m")
+        {
+            Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
+        };
+
+        var command = new Command("hotp", "Generates hmac based one time password (HOTP token, RFC 4226).");
+
+        SecretKeys.AddSecretKeyOptions(command);
+
+        command.Options.Add(counterOption);
+        command.Options.Add(tokenLengthOption);
+        command.Options.Add(hmacAlgorithmOption);
+
+        command.SetAction(
+            parseResult =>
+            {
+                byte[] secretKey;
+                try
+                {
+                    secretKey = SecretKeys.DecodeSecretKey(parseResult);
+                }
+                catch (Exception ex)
+                {
+                    parseResult.InvocationConfiguration.Error.WriteLine($"Failed to decode secret key. Reason: {ex.Message}.");
+                    return (int)ExitCodes.Failed;
+                }
+
+                return GenerateHotp(
+                    secretKey,
+                    parseResult.GetRequiredValue(counterOption),
+                    parseResult.GetValue(tokenLengthOption),
+                    parseResult.GetValue(hmacAlgorithmOption),
+                    parseResult.InvocationConfiguration);
+            });
+
+        return command;
+    }
+
+    private static int GenerateHotp(
+        byte[] secretKey,
+        long counter,
+        int? tokenLength,
+        HmacAlgorithm? hmacAlgorithm,
+        InvocationConfiguration invocationConfiguration)
+    {
+        try
+        {
+            var token = Hotp.Generate(secretKey, counter, tokenLength, hmacAlgorithm);
+
+            invocationConfiguration.Output.WriteLine("Token: {0}.", token.FormattedValue);
+        }
+        catch (Exception ex)
+        {
+            invocationConfiguration.Error.WriteLine($"Failed to generate Hotp token. Reason: {ex.Message}.");
+            return (int)ExitCodes.Failed;
+        }
+
+        return (int)ExitCodes.Success;
+    }
+}
