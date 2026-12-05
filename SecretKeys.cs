@@ -2,7 +2,7 @@ namespace simpleauthenticator;
 
 internal static class SecretKeys
 {
-    private static readonly Option<string?> SecretKeyInBase32Option = new("--secretkey-base32", "--secretkey", "-s")
+    private static readonly Option<string?> SecretKeyInBase32Option = new("--secretkey-base32", "--secretkey", "-s32", "-s")
     {
         Description = "Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'."
     };

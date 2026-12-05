@@ -27,6 +27,26 @@ internal static class TotpCommand
         command.Options.Add(timeStepOption);
         command.Options.Add(hmacAlgorithmOption);
 
+        command.Validators.Add(
+            commandResult =>
+            {
+                var tokenLength = commandResult.GetValue(tokenLengthOption);
+                if (tokenLength is not null && (tokenLength < 1 || tokenLength > 8))
+                {
+                    commandResult.AddError(Messages.InvalidTokenLength(tokenLengthOption.Name));
+                }                
+            });
+
+        command.Validators.Add(
+            commandResult =>
+            {
+                var timeStep = commandResult.GetValue(timeStepOption);
+                if (timeStep is not null && timeStep <= 0)
+                {
+                    commandResult.AddError(Messages.InvalidTimeStep(timeStepOption.Name));
+                }
+            });
+
         command.SetAction(
             parseResult =>
             {
@@ -87,5 +107,9 @@ internal static class TotpCommand
         public static string ErrorTotpGenerate(string reason) => $"Failed to generate TOTP token. Reason: {reason}.";
 
         public static string ErrorDecodeSecretKey(string reason) => $"Failed to decode secret key. Reason: {reason}.";
+
+        public static string InvalidTokenLength(string optionName) => $"Option '{optionName}' must be between 1 and 8.";
+
+        public static string InvalidTimeStep(string optionName) => $"Option '{optionName}' must be greater than 0.";
     }
 }

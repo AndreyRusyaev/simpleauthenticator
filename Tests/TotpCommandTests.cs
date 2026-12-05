@@ -80,16 +80,21 @@ public class TotpCommandTests
     }
 
     [TestMethod]
-    public void InvalidTokenLength_ExitsFailedWithGenerateError()
+    public void InvalidTokenLength_ExitsFailedWithValidationError()
     {
-        var timeProvider = new FakeTimeProvider(FixedUtcNow);
+        var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0");
+        var expectedStdErr = TotpCommand.Messages.InvalidTokenLength("--token-length");
 
-        var totpCommandResult = InvokeTotpCommand(
-            "--secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0",
-            timeProvider);
+        Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
+        Assert.IsEmpty(totpCommandResult.StdOut);
+        Assert.Contains(expectedStdErr, totpCommandResult.StdErr);
+    }
 
-        var expectedStdErr =
-            TotpCommand.Messages.ErrorTotpGenerate("Token length must be between 1 and 8 (Parameter 'tokenLength')\nActual value was 0.");
+    [TestMethod]
+    public void InvalidTimeStep_ExitsFailedWithValidationError()
+    {
+        var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"ABCD EFGH IJKL\" --time-step 0");
+        var expectedStdErr = TotpCommand.Messages.InvalidTimeStep("--time-step");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
@@ -118,12 +123,10 @@ public class TotpCommandTests
 
     private static TotpCommandResult InvokeTotpCommand(string arguments, TimeProvider? timeProvider = null)
     {
-        var command = TotpCommand.Create(timeProvider);
-
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var exitCode = command.Parse(arguments).Invoke(
+        var exitCode = TotpCommand.Create(timeProvider).Parse(arguments).Invoke(
             new InvocationConfiguration { Output = output, Error = error }
         );
 

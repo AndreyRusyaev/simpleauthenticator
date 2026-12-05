@@ -28,6 +28,16 @@ internal static class HotpCommand
         command.Options.Add(tokenLengthOption);
         command.Options.Add(hmacAlgorithmOption);
 
+        command.Validators.Add(
+            commandResult =>
+            {
+                var tokenLength = commandResult.GetValue(tokenLengthOption);
+                if (tokenLength is not null && (tokenLength < 1 || tokenLength > 8))
+                {
+                    commandResult.AddError(Messages.InvalidTokenLength(tokenLengthOption.Name));
+                }
+            });
+
         command.SetAction(
             parseResult =>
             {
@@ -83,5 +93,7 @@ internal static class HotpCommand
         public static string ErrorHotpGenerate(string reason) => $"Failed to generate HOTP token. Reason: {reason}.";
 
         public static string ErrorDecodeSecretKey(string reason) => $"Failed to decode secret key. Reason: {reason}.";
+
+        public static string InvalidTokenLength(string optionName) => $"Option '{optionName}' must be between 1 and 8.";
     }
 }

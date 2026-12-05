@@ -78,12 +78,10 @@ public class HotpCommandTests
     }
 
     [TestMethod]
-    public void InvalidTokenLength_ExitsFailedWithGenerateError()
+    public void InvalidTokenLength_ExitsFailedWithValidationError()
     {
-        var hotpCommandResult = InvokeHotpCommand(
-            "--counter 123456 --secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0");
-        var expectedStdErr =
-            HotpCommand.Messages.ErrorHotpGenerate("Token length must be between 1 and 8 (Parameter 'tokenLength')\nActual value was 0.");
+        var hotpCommandResult = InvokeHotpCommand("--counter 123456 --secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0");
+        var expectedStdErr = HotpCommand.Messages.InvalidTokenLength("--token-length");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);
@@ -107,12 +105,10 @@ public class HotpCommandTests
 
     private static HotpCommandResult InvokeHotpCommand(string arguments)
     {
-        var command = HotpCommand.Create();
-
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var exitCode = command.Parse(arguments).Invoke(
+        var exitCode = HotpCommand.Create().Parse(arguments).Invoke(
             new InvocationConfiguration { Output = output, Error = error }
         );
 
