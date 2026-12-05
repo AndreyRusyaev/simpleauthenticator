@@ -1,4 +1,4 @@
-﻿using simpleauthenticator;
+using simpleauthenticator;
 
 RootCommand rootCommand = new("Generates one time passwords (HOTP and TOTP tokens).")
 {
