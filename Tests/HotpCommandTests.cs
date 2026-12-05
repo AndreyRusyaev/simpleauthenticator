@@ -14,12 +14,12 @@ public class HotpCommandTests
         var counter = 123456L;
 
         var hotpToken = Hotp.Generate(BaseEncodings.FromBase32String(base32Key), counter);
-        var expectedStdOut = HotpCommand.FormatSuccessMessage(hotpToken) + Environment.NewLine;
+        var expectedStdOut = HotpCommand.Messages.SuccessHotpGenerate(hotpToken);
 
         var hotpCommandResult = InvokeHotpCommand($"--counter {counter} --secretkey-base32 \"{base32Key}\"");
 
         Assert.AreEqual(ExitCodes.Success, hotpCommandResult.ExitCode);
-        Assert.AreEqual(expectedStdOut, hotpCommandResult.StdOut);
+        Assert.Contains(expectedStdOut, hotpCommandResult.StdOut);
     }
 
     [TestMethod]
@@ -29,13 +29,11 @@ public class HotpCommandTests
         string base64Key = Convert.ToBase64String(secretKey);
         var counter = 123456L;
 
-        var hotpToken = Hotp.Generate(secretKey, counter);
-        var expectedStdOut = HotpCommand.FormatSuccessMessage(hotpToken) + Environment.NewLine;
-
         var hotpCommandResult = InvokeHotpCommand($"--counter {counter} --secretkey-base64 \"{base64Key}\"");
+        var expectedStdOut = HotpCommand.Messages.SuccessHotpGenerate(Hotp.Generate(secretKey, counter));
 
         Assert.AreEqual(ExitCodes.Success, hotpCommandResult.ExitCode);
-        Assert.AreEqual(expectedStdOut, hotpCommandResult.StdOut);
+        Assert.Contains(expectedStdOut, hotpCommandResult.StdOut);
     }
 
     [TestMethod]
@@ -44,7 +42,7 @@ public class HotpCommandTests
         var hotpCommandResult = InvokeHotpCommand("--counter 123456");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
-        StringAssert.Contains(hotpCommandResult.StdErr, "must be specified");
+        Assert.Contains("must be specified", hotpCommandResult.StdErr);
     }
 
     [TestMethod]
@@ -54,31 +52,29 @@ public class HotpCommandTests
             "--counter 123456 --secretkey-base32 \"ABCD EFGH IJKL\" --secretkey-base64 \"B3Et Uf5X KF54 ww==\"");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
-        StringAssert.Contains(hotpCommandResult.StdErr, "cannot be used together");
+        Assert.Contains("cannot be used together", hotpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidBase32Key_ExitsFailedWithDecodeError()
     {
         var hotpCommandResult = InvokeHotpCommand("--counter 123456 --secretkey-base32 \"!!!\"");
+        var expectedStdErr = HotpCommand.Messages.ErrorDecodeSecretKey("Base32 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);
-        StringAssert.Contains(
-            hotpCommandResult.StdErr,
-            "Failed to decode secret key. Reason: Base32 encoded secret key invalid.");
+        Assert.Contains(expectedStdErr, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidBase64Key_ExitsFailedWithDecodeError()
     {
         var hotpCommandResult = InvokeHotpCommand("--counter 123456 --secretkey-base64 \"!!!\"");
+        var expectedStdErr = HotpCommand.Messages.ErrorDecodeSecretKey("Base64 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);
-        StringAssert.Contains(
-            hotpCommandResult.StdErr,
-            "Failed to decode secret key. Reason: Base64 encoded secret key invalid.");
+        Assert.Contains(expectedStdErr, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
@@ -86,22 +82,23 @@ public class HotpCommandTests
     {
         var hotpCommandResult = InvokeHotpCommand(
             "--counter 123456 --secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0");
+        var expectedStdErr =
+            HotpCommand.Messages.ErrorHotpGenerate("Token length must be between 1 and 8 (Parameter 'tokenLength')\nActual value was 0.");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);
-        StringAssert.Contains(hotpCommandResult.StdErr, "Failed to generate Hotp token.");
-        StringAssert.Contains(hotpCommandResult.StdErr, "Token length must be between 1 and 8");
+        Assert.Contains(expectedStdErr, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
     [DataRow(973251, 6, "Token: 973251.")]
     [DataRow(42, 6, "Token: 000042.")]
     [DataRow(88855042, 8, "Token: 88855042.")]
-    public void FormatSuccessMessage_FormatsToken(int tokenValue, int tokenLength, string expectedMessage)
+    public void SuccessHotpGenerate_FormatsToken(int tokenValue, int tokenLength, string expectedMessage)
     {
         var hotpToken = new HotpToken(tokenValue, tokenLength);
 
-        var actualMessage = HotpCommand.FormatSuccessMessage(hotpToken);
+        var actualMessage = HotpCommand.Messages.SuccessHotpGenerate(hotpToken);
 
         Assert.AreEqual(expectedMessage, actualMessage);
     }

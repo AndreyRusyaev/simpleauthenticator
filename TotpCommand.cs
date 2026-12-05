@@ -37,7 +37,7 @@ internal static class TotpCommand
                 }
                 catch (Exception ex)
                 {
-                    parseResult.InvocationConfiguration.Error.WriteLine($"Failed to decode secret key. Reason: {ex.Message}.");
+                    parseResult.InvocationConfiguration.Error.WriteLine(Messages.ErrorDecodeSecretKey(ex.Message));
                     return (int)ExitCodes.Failed;
                 }
 
@@ -53,15 +53,6 @@ internal static class TotpCommand
         return command;
     }
 
-    public static string FormatSuccessMessage(TotpToken totpToken)
-    {
-        return string.Format(
-            "Token: {0} (valid for {1} {2}).",
-            totpToken.FormattedValue,
-            totpToken.LifeTime.TotalSeconds,
-            totpToken.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
-    }
-
     private static int GenerateTotp(
         byte[] secretKey,
         int? tokenLength,
@@ -72,16 +63,29 @@ internal static class TotpCommand
     {
         try
         {
-            var token = Totp.Generate(secretKey, tokenLength, timeStepInSeconds, hmacAlgorithm, timeProvider);
+            var totpToken = Totp.Generate(secretKey, tokenLength, timeStepInSeconds, hmacAlgorithm, timeProvider);
 
-            invocationConfiguration.Output.WriteLine(FormatSuccessMessage(token));
+            invocationConfiguration.Output.WriteLine(Messages.SuccessTotpGenerate(totpToken));
+            return (int)ExitCodes.Success;
         }
         catch (Exception ex)
         {
-            invocationConfiguration.Error.WriteLine($"Failed to generate Totp token. Reason: {ex.Message}.");
+            invocationConfiguration.Error.WriteLine(Messages.ErrorTotpGenerate(ex.Message));
             return (int)ExitCodes.Failed;
         }
+    }
 
-        return (int)ExitCodes.Success;
+    public static class Messages
+    {
+        public static string SuccessTotpGenerate(TotpToken totpToken) =>
+            string.Format(
+                "Token: {0} (valid for {1} {2}).",
+                totpToken.FormattedValue,
+                totpToken.LifeTime.TotalSeconds,
+                totpToken.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+
+        public static string ErrorTotpGenerate(string reason) => $"Failed to generate TOTP token. Reason: {reason}.";
+
+        public static string ErrorDecodeSecretKey(string reason) => $"Failed to decode secret key. Reason: {reason}.";
     }
 }

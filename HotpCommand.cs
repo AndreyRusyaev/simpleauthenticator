@@ -38,7 +38,7 @@ internal static class HotpCommand
                 }
                 catch (Exception ex)
                 {
-                    parseResult.InvocationConfiguration.Error.WriteLine($"Failed to decode secret key. Reason: {ex.Message}.");
+                    parseResult.InvocationConfiguration.Error.WriteLine(Messages.ErrorDecodeSecretKey(ex.Message));
                     return (int)ExitCodes.Failed;
                 }
 
@@ -53,11 +53,6 @@ internal static class HotpCommand
         return command;
     }
 
-    public static string FormatSuccessMessage(HotpToken hotpToken)
-    {
-        return string.Format("Token: {0}.", hotpToken.FormattedValue);
-    }
-
     private static int GenerateHotp(
         byte[] secretKey,
         long counter,
@@ -69,14 +64,24 @@ internal static class HotpCommand
         {
             var token = Hotp.Generate(secretKey, counter, tokenLength, hmacAlgorithm);
 
-            invocationConfiguration.Output.WriteLine(FormatSuccessMessage(token));
+            invocationConfiguration.Output.WriteLine(Messages.SuccessHotpGenerate(token));
         }
         catch (Exception ex)
         {
-            invocationConfiguration.Error.WriteLine($"Failed to generate Hotp token. Reason: {ex.Message}.");
+            invocationConfiguration.Error.WriteLine(Messages.ErrorHotpGenerate(ex.Message));
             return (int)ExitCodes.Failed;
         }
 
         return (int)ExitCodes.Success;
+    }
+
+    public static class Messages
+    {
+        public static string SuccessHotpGenerate(HotpToken hotpToken) =>
+            string.Format("Token: {0}.", hotpToken.FormattedValue);
+
+        public static string ErrorHotpGenerate(string reason) => $"Failed to generate HOTP token. Reason: {reason}.";
+
+        public static string ErrorDecodeSecretKey(string reason) => $"Failed to decode secret key. Reason: {reason}.";
     }
 }

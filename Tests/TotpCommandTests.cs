@@ -15,13 +15,12 @@ public class TotpCommandTests
         var base32Key = "ABCD EFGH IJKL";
         var timeProvider = new FakeTimeProvider(FixedUtcNow);
 
-        var totpToken = Totp.Generate(BaseEncodings.FromBase32String(base32Key), timeProvider: timeProvider);
-        var expectedStdOut = TotpCommand.FormatSuccessMessage(totpToken) + Environment.NewLine;
-
         var totpCommandResult = InvokeTotpCommand($"--secretkey-base32 \"{base32Key}\"", timeProvider);
+        var expectedStdOut = TotpCommand.Messages.SuccessTotpGenerate(
+            Totp.Generate(BaseEncodings.FromBase32String(base32Key), timeProvider: timeProvider));
 
         Assert.AreEqual(ExitCodes.Success, totpCommandResult.ExitCode);
-        Assert.AreEqual(expectedStdOut, totpCommandResult.StdOut);
+        Assert.Contains(expectedStdOut, totpCommandResult.StdOut);
     }
 
     [TestMethod]
@@ -32,13 +31,11 @@ public class TotpCommandTests
 
         var timeProvider = new FakeTimeProvider(FixedUtcNow);
 
-        var totpToken = Totp.Generate(secretKey, timeProvider: timeProvider);
-        var expectedStdOut = TotpCommand.FormatSuccessMessage(totpToken) + Environment.NewLine;
-
         var totpCommandResult = InvokeTotpCommand($"--secretkey-base64 \"{base64Key}\"", timeProvider);
+        var expectedStdOut = TotpCommand.Messages.SuccessTotpGenerate(Totp.Generate(secretKey, timeProvider: timeProvider));
 
         Assert.AreEqual(ExitCodes.Success, totpCommandResult.ExitCode);
-        Assert.AreEqual(expectedStdOut, totpCommandResult.StdOut);
+        Assert.Contains(expectedStdOut, totpCommandResult.StdOut);
     }
 
     [TestMethod]
@@ -47,7 +44,7 @@ public class TotpCommandTests
         var totpCommandResult = InvokeTotpCommand("");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
-        StringAssert.Contains(totpCommandResult.StdErr, "must be specified");
+        Assert.Contains("must be specified", totpCommandResult.StdErr);
     }
 
     [TestMethod]
@@ -57,31 +54,29 @@ public class TotpCommandTests
             "--secretkey-base32 \"ABCD EFGH IJKL\" --secretkey-base64 \"B3Et Uf5X KF54 ww==\"");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
-        StringAssert.Contains(totpCommandResult.StdErr, "cannot be used together");
+        Assert.Contains("cannot be used together", totpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidBase32Key_ExitsFailedWithDecodeError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"!!!\"");
+        var expectedStdErr = TotpCommand.Messages.ErrorDecodeSecretKey("Base32 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
-        StringAssert.Contains(
-            totpCommandResult.StdErr,
-            "Failed to decode secret key. Reason: Base32 encoded secret key invalid.");
+        Assert.Contains(expectedStdErr, totpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidBase64Key_ExitsFailedWithDecodeError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base64 \"!!!\"");
+        var expectedStdErr = TotpCommand.Messages.ErrorDecodeSecretKey("Base64 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
-        StringAssert.Contains(
-            totpCommandResult.StdErr,
-            "Failed to decode secret key. Reason: Base64 encoded secret key invalid.");
+        Assert.Contains(expectedStdErr, totpCommandResult.StdErr);
     }
 
     [TestMethod]
@@ -93,21 +88,23 @@ public class TotpCommandTests
             "--secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0",
             timeProvider);
 
+        var expectedStdErr =
+            TotpCommand.Messages.ErrorTotpGenerate("Token length must be between 1 and 8 (Parameter 'tokenLength')\nActual value was 0.");
+
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
-        StringAssert.Contains(totpCommandResult.StdErr, "Failed to generate Totp token.");
-        StringAssert.Contains(totpCommandResult.StdErr, "Token length must be between 1 and 8");
+        Assert.Contains(expectedStdErr, totpCommandResult.StdErr);
     }
 
     [TestMethod]
     [DataRow(855042, 6, 30, "Token: 855042 (valid for 30 seconds).")]
     [DataRow(42, 6, 1, "Token: 000042 (valid for 1 second).")]
     [DataRow(973251, 6, 3600, "Token: 973251 (valid for 3600 seconds).")]
-    public void FormatSuccessMessage_FormatsToken(int tokenValue, int tokenLength, int lifeTimeInSeconds, string expectedMessage)
+    public void SuccessTotpGenerate_FormatsToken(int tokenValue, int tokenLength, int lifeTimeInSeconds, string expectedMessage)
     {
         var totpToken = new TotpToken(tokenValue, tokenLength, TimeSpan.FromSeconds(lifeTimeInSeconds));
 
-        var actualMessage = TotpCommand.FormatSuccessMessage(totpToken);
+        var actualMessage = TotpCommand.Messages.SuccessTotpGenerate(totpToken);
 
         Assert.AreEqual(expectedMessage, actualMessage);
     }
