@@ -1,4 +1,4 @@
-﻿# simpleauthenticator
+# simpleauthenticator
 
 Cross-platform C#/.NET tool to generate one time passwords for open authentication defined by standard RFCs:
 * [HOTP: An HMAC-Based One-Time Password Algorithm](https://www.rfc-editor.org/rfc/rfc4226),
@@ -17,7 +17,7 @@ Clone the repository and run the `totp` or `hotp` command:
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
-dotnet run totp -s "<your base32 encoded secret key>"
+dotnet run -- totp -s "<your base32 encoded secret key>"
 ```
 
 Output:
@@ -88,8 +88,8 @@ Usage:
 Options:
   -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
   -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
-  --period, --time-step <time-step>                           Time step in seconds. Default: 30.
   -l, --token-length <token-length>                           Token length. Default: 6.
+  --period, --time-step <time-step>                           Time step in seconds. Default: 30.
   -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
   -?, -h, --help                                              Show help and usage information
 ```
@@ -117,7 +117,7 @@ Options:
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
-dotnet run totp -s A5YS2UP6K4UF46GD
+dotnet run -- totp -s A5YS2UP6K4UF46GD
 ```
 
 OR
@@ -125,7 +125,7 @@ OR
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
-dotnet run totp -s64 B3EtUf5XKF54ww==
+dotnet run -- totp -s64 B3EtUf5XKF54ww==
 ```
 
 Output:
@@ -138,7 +138,7 @@ Token: 316788 (valid for 25 seconds).
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
-dotnet run hotp --counter 12345 -s A5YS2UP6K4UF46GD
+dotnet run -- hotp --counter 12345 -s A5YS2UP6K4UF46GD
 ```
 
 OR
@@ -146,11 +146,11 @@ OR
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
-dotnet run hotp --counter 12345 -s64 B3EtUf5XKF54ww
+dotnet run -- hotp --counter 12345 -s64 B3EtUf5XKF54ww
 ```
 
 Output:
 ``` shell
-Token: 316788.
+Token: 875136.
 ```
 
