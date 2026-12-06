@@ -25,12 +25,12 @@ internal static class SecretKeys
 
                 if (!hasSecretKeyInBase32 && !hasSecretKeyInBase64)
                 {
-                    commandResult.AddError($"Option '{SecretKeyInBase32Option.Name}' or '{SecretKeyInBase64Option.Name}' must be specified.");
+                    commandResult.AddError(Messages.ErrorOneOfSecretKeyOptionsMustBeSpecified);
                 }
 
                 if (hasSecretKeyInBase32 && hasSecretKeyInBase64)
                 {
-                    commandResult.AddError($"Options '{SecretKeyInBase32Option.Name}' and '{SecretKeyInBase64Option.Name}' cannot be used together.");
+                    commandResult.AddError(Messages.ErrorSecretKeysOptionsMutuallyExclusive);
                 }
             });
     }
@@ -72,5 +72,14 @@ internal static class SecretKeys
         }
 
         return secretKey;
+    }
+
+    public static class Messages
+    {
+        public static string ErrorOneOfSecretKeyOptionsMustBeSpecified =>
+            $"Option '{SecretKeyInBase32Option.Name}' or '{SecretKeyInBase64Option.Name}' must be specified.";
+
+        public static string ErrorSecretKeysOptionsMutuallyExclusive =>
+            $"Options '{SecretKeyInBase32Option.Name}' and '{SecretKeyInBase64Option.Name}' cannot be used together.";
     }
 }

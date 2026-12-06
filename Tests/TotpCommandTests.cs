@@ -44,7 +44,7 @@ public class TotpCommandTests
         var totpCommandResult = InvokeTotpCommand("");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
-        Assert.Contains("must be specified", totpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorOneOfSecretKeyOptionsMustBeSpecified, totpCommandResult.StdErr);
     }
 
     [TestMethod]
@@ -54,7 +54,7 @@ public class TotpCommandTests
             "--secretkey-base32 \"ABCD EFGH IJKL\" --secretkey-base64 \"B3Et Uf5X KF54 ww==\"");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
-        Assert.Contains("cannot be used together", totpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorSecretKeysOptionsMutuallyExclusive, totpCommandResult.StdErr);
     }
 
     [TestMethod]

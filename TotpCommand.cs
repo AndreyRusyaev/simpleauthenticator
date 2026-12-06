@@ -34,7 +34,7 @@ internal static class TotpCommand
                 if (tokenLength is not null && (tokenLength < 1 || tokenLength > 8))
                 {
                     commandResult.AddError(Messages.InvalidTokenLength(tokenLengthOption.Name));
-                }                
+                }
             });
 
         command.Validators.Add(

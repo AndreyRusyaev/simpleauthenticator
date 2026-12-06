@@ -42,7 +42,7 @@ public class HotpCommandTests
         var hotpCommandResult = InvokeHotpCommand("--counter 123456");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
-        Assert.Contains("must be specified", hotpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorOneOfSecretKeyOptionsMustBeSpecified, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
@@ -52,7 +52,7 @@ public class HotpCommandTests
             "--counter 123456 --secretkey-base32 \"ABCD EFGH IJKL\" --secretkey-base64 \"B3Et Uf5X KF54 ww==\"");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
-        Assert.Contains("cannot be used together", hotpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorSecretKeysOptionsMutuallyExclusive, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
