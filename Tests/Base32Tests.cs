@@ -69,4 +69,22 @@ public class Base32Tests
     {
         Assert.Throws<FormatException>(() => BaseEncodings.FromBase32String(input));
     }
+
+    // 'ı' (U+0131) and 'ſ' (U+017F) are Unicode lookalikes of base32 alphabet
+    // letters that case normalization can fold into 'I' and 'S' (invariant
+    // char.ToUpper folds 'ſ'; Turkish culture folds 'ı'), so a
+    // normalize-then-lookup implementation would silently accept such input.
+    // Each input is a valid base32 encoded length, so the rejection comes from
+    // the illegal-character check, not the length check.
+    [TestMethod]
+    [DataRow("ıııı")]              // dotless i only
+    [DataRow("ſſſſ")]              // long s only
+    [DataRow("ıMZXW6Y")]           // leading dotless i mixed with ASCII
+    [DataRow("MZXſW6Y")]           // middle long s mixed with ASCII
+    [DataRow("MZXW6Yı")]           // trailing dotless i mixed with ASCII
+    [DataRow("NVSXſG43Bı")]        // both lookalikes mixed with ASCII
+    public void UnicodeCharactersRejected(string input)
+    {
+        Assert.Throws<FormatException>(() => BaseEncodings.FromBase32String(input));
+    }
 }
