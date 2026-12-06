@@ -1,8 +1,6 @@
-using System.Globalization;
-
 namespace simpleauthenticator;
 
-public static class BaseEncodings
+internal static class BaseEncodings
 {
     private static readonly IReadOnlyDictionary<char, int> Base32Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
     private static readonly IReadOnlyDictionary<char, int> Base64Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
@@ -35,14 +33,16 @@ public static class BaseEncodings
 
             if (ch == '=')
             {
-                // Skip trailing padding
                 paddingStarted = true;
+
+                // Skip trailing padding
                 continue;
             }
 
             if (paddingStarted)
             {
-                throw new FormatException($"Invalid padding symbol detected at {inputIndex} position.");
+                throw new FormatException(
+                    $"Illegal character after padding at position {inputIndex}: '{ch}' (code: {string.Format("0x{0:x4}", (int)ch)}).");
             }
 
             filteredLength += 1;
@@ -55,7 +55,8 @@ public static class BaseEncodings
 
         if (filteredLength % 8 == 1 || filteredLength % 8 == 3 || filteredLength % 8 == 6)
         {
-            throw new FormatException($"Filtered input has unexpected length for base32 encoding: {filteredLength}.");
+            throw new FormatException(
+                $"Filtered input has unexpected length for base32 encoding: {filteredLength}.");
         }
 
         var destination = new byte[filteredLength * 5 / 8];
@@ -77,7 +78,8 @@ public static class BaseEncodings
 
             if (!Base32Alphabet.TryGetValue(ch, out int alphabetIndex))
             {
-                throw new FormatException($"Illegal character at position {inputIndex}: '{ch}'.");
+                throw new FormatException(
+                    $"Illegal character at position {inputIndex}: '{ch}' (code: {string.Format("0x{0:x4}", (int)ch)}).");
             }
 
             buffer <<= 5;
@@ -121,14 +123,16 @@ public static class BaseEncodings
 
             if (ch == '=')
             {
-                // Skip trailing padding
                 paddingStarted = true;
+
+                // Skip trailing padding
                 continue;
             }
 
             if (paddingStarted)
             {
-                throw new FormatException($"Invalid padding symbol detected at {inputIndex} position.");
+                throw new FormatException(
+                    $"Illegal character after padding at position {inputIndex}: '{ch}' {inputIndex}: '{ch}' (code: {string.Format("0x{0:x4}", (int)ch)}).");
             }
 
             filteredLength += 1;
@@ -141,7 +145,8 @@ public static class BaseEncodings
 
         if (filteredLength % 4 == 1)
         {
-            throw new FormatException($"Filtered input has unexpected length for base64 encoding: {filteredLength}.");
+            throw new FormatException(
+                $"Filtered input has unexpected length for base64 encoding: {filteredLength}.");
         }
 
         var destination = new byte[filteredLength * 6 / 8];
@@ -161,7 +166,8 @@ public static class BaseEncodings
 
             if (!Base64Alphabet.TryGetValue(ch, out int charIndex))
             {
-                throw new FormatException($"Illegal character at position {inputIndex}: '{ch}'.");
+                throw new FormatException(
+                    $"Illegal character at position {inputIndex}: '{ch}' (code: {string.Format("0x{0:x4}", (int)ch)}).");
             }
 
             buffer <<= 6;
