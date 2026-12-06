@@ -86,12 +86,12 @@ Usage:
   simpleauthenticator totp [options]
 
 Options:
-  -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
-  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
-  -l, --token-length <token-length>                           Token length. Default: 6.
-  --period, --time-step <time-step>                           Time step in seconds. Default: 30.
-  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
-  -?, -h, --help                                              Show help and usage information
+  -s, -s32, --secretkey, --secretkey-base32 <secretkey-base32>  Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
+  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>    Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
+  -l, --token-length <token-length>                             Token length. Default: 6.
+  --period, --time-step <time-step>                             Time step in seconds. Default: 30.
+  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>         HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -?, -h, --help                                                Show help and usage information
 ```
 
 ## `simpleauthenticator hotp --help`
@@ -103,12 +103,12 @@ Usage:
   simpleauthenticator hotp [options]
 
 Options:
-  -s, --secretkey, --secretkey-base32 <secretkey-base32>      Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
-  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>  Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
-  -c, --counter <counter> (REQUIRED)                          8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).
-  -l, --token-length <token-length>                           Token length. Default: 6.
-  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>       HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
-  -?, -h, --help                                              Show help and usage information
+  -s, -s32, --secretkey, --secretkey-base32 <secretkey-base32>  Base32 encoded secret key (whitespaces allowed). Example: 'A5YS 2UP6 K4UF 46GD'.
+  -s64, --secretkey-base64, --secretkey64 <secretkey-base64>    Base64 encoded secret key (whitespaces allowed, trailing '=' can be omitted). Example: 'B3Et Uf5X KF54 ww=='.
+  -c, --counter <counter> (REQUIRED)                            8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).
+  -l, --token-length <token-length>                             Token length. Default: 6.
+  -m, --hmac <Sha1|Sha2_256|Sha2_512|Sha3_256|Sha3_512>         HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512.
+  -?, -h, --help                                                Show help and usage information
 ```
 
 # Examples
