@@ -2,8 +2,8 @@ namespace simpleauthenticator;
 
 internal static class BaseEncodings
 {
-    private static readonly IReadOnlyDictionary<char, int> Base32Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
-    private static readonly IReadOnlyDictionary<char, int> Base64Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+    private static readonly Dictionary<char, int> Base32Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", true);
+    private static readonly Dictionary<char, int> Base64Alphabet = BuildAlphabetLookupTable("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
 
     /// <summary>
     /// Implement base32 encoding with default alphabet.
@@ -73,8 +73,6 @@ internal static class BaseEncodings
                 // Skip all whitespaces, line separators and padding symbols
                 continue;
             }
-
-            ch = char.ToUpper(ch, CultureInfo.InvariantCulture);
 
             if (!Base32Alphabet.TryGetValue(ch, out int alphabetIndex))
             {
@@ -184,12 +182,18 @@ internal static class BaseEncodings
         return destination;
     }
 
-    private static IReadOnlyDictionary<char, int> BuildAlphabetLookupTable(string alphabet)
+    private static Dictionary<char, int> BuildAlphabetLookupTable(string alphabet, bool caseInsensitive = false)
     {
         var dict = new Dictionary<char, int>(alphabet.Length);
         for (int index = 0; index < alphabet.Length; index += 1)
         {
             dict.Add(alphabet[index], index);
+
+            if (caseInsensitive)
+            {
+                dict.TryAdd(char.ToUpperInvariant(alphabet[index]), index);
+                dict.TryAdd(char.ToLowerInvariant(alphabet[index]), index);
+            }
         }
         return dict;
     }
