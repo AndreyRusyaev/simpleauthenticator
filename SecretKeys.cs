@@ -35,7 +35,7 @@ internal static class SecretKeys
             });
     }
 
-    public static byte[] DecodeSecretKey(ParseResult parseResult)
+    public static DecodeSecretKeyResult DecodeSecretKey(ParseResult parseResult)
     {
         var base32EncodedSecretKey = parseResult.GetValue(SecretKeyInBase32Option);
         var base64EncodedSecretKey = parseResult.GetValue(SecretKeyInBase64Option);
@@ -48,10 +48,12 @@ internal static class SecretKeys
             {
                 secretKey =
                     BaseEncodings.FromBase32String(base32EncodedSecretKey);
+
+                return DecodeSecretKeyResult.Success(secretKey);
             }
             catch (Exception ex)
             {
-                throw new Exception("Base32 encoded secret key invalid", ex);
+                return DecodeSecretKeyResult.Fail(Messages.ErrorBase32EncodedKeyInvalid, ex);
             }
         }
         else if (base64EncodedSecretKey != null)
@@ -60,18 +62,31 @@ internal static class SecretKeys
             {
                 secretKey =
                     BaseEncodings.FromBase64String(base64EncodedSecretKey);
+
+                return DecodeSecretKeyResult.Success(secretKey);
             }
             catch (Exception ex)
             {
-                throw new Exception("Base64 encoded secret key invalid", ex);
+                return DecodeSecretKeyResult.Fail(Messages.ErrorBase64EncodedKeyInvalid, ex);
             }
         }
         else
         {
             throw new ArgumentException("Base32 or Base64 encoded key should be specified");
         }
+    }
 
-        return secretKey;
+    public record DecodeSecretKeyResult(byte[]? SecretKey, bool IsSuccess, string? FailureMessage, Exception? FailureException)
+    {
+        public static DecodeSecretKeyResult Success(byte[] secretKey)
+        {
+            return new DecodeSecretKeyResult(secretKey, true, null, null);
+        }
+
+        public static DecodeSecretKeyResult Fail(string message, Exception exception)
+        {
+            return new DecodeSecretKeyResult(null, false, message, exception);
+        }
     }
 
     public static class Messages
@@ -81,5 +96,9 @@ internal static class SecretKeys
 
         public static string ErrorSecretKeysOptionsMutuallyExclusive =>
             $"Options '{SecretKeyInBase32Option.Name}' and '{SecretKeyInBase64Option.Name}' cannot be used together.";
+
+        public static string ErrorBase32EncodedKeyInvalid => "Base32 encoded secret key invalid";
+
+        public static string ErrorBase64EncodedKeyInvalid => "Base64 encoded secret key invalid";
     }
 }

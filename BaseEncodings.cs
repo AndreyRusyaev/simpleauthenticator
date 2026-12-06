@@ -132,7 +132,7 @@ internal static class BaseEncodings
             if (paddingStarted)
             {
                 throw new FormatException(
-                    $"Illegal character after padding at position {inputIndex}: '{ch}' {inputIndex}: '{ch}' (code: {string.Format("0x{0:x4}", (int)ch)}).");
+                    $"Illegal character after padding at position {inputIndex}: '{ch}' (code: {string.Format("0x{0:x4}", (int)ch)}).");
             }
 
             filteredLength += 1;

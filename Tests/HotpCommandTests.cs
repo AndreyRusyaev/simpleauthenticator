@@ -59,29 +59,27 @@ public class HotpCommandTests
     public void InvalidBase32Key_ExitsFailedWithDecodeError()
     {
         var hotpCommandResult = InvokeHotpCommand("--counter 123456 --secretkey-base32 \"!!!\"");
-        var expectedStdErr = HotpCommand.Messages.ErrorDecodeSecretKey("Base32 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);
-        Assert.Contains(expectedStdErr, hotpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorBase32EncodedKeyInvalid, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidBase64Key_ExitsFailedWithDecodeError()
     {
         var hotpCommandResult = InvokeHotpCommand("--counter 123456 --secretkey-base64 \"!!!\"");
-        var expectedStdErr = HotpCommand.Messages.ErrorDecodeSecretKey("Base64 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);
-        Assert.Contains(expectedStdErr, hotpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorBase64EncodedKeyInvalid, hotpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidTokenLength_ExitsFailedWithValidationError()
     {
         var hotpCommandResult = InvokeHotpCommand("--counter 123456 --secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0");
-        var expectedStdErr = HotpCommand.Messages.InvalidTokenLength("--token-length");
+        var expectedStdErr = HotpCommand.Messages.InvalidTokenLength;
 
         Assert.AreEqual(ExitCodes.Failed, hotpCommandResult.ExitCode);
         Assert.IsEmpty(hotpCommandResult.StdOut);

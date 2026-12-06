@@ -2,70 +2,68 @@ namespace simpleauthenticator;
 
 internal static class TotpCommand
 {
+    private static Option<int?> TimeStepOption { get; } = new("--time-step", "--period")
+    {
+        Description = "Time step in seconds. Default: 30."
+    };
+
+    private static Option<int?> TokenLengthOption { get; } = new("--token-length", "-l")
+    {
+        Description = "Token length. Default: 6."
+    };
+
+    private static Option<HmacAlgorithm?> HmacAlgorithmOption { get; } = new("--hmac", "-m")
+    {
+        Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
+    };
+
     public static Command Create(TimeProvider? timeProvider = null)
     {
-        Option<int?> timeStepOption = new("--time-step", "--period")
-        {
-            Description = "Time step in seconds. Default: 30."
-        };
-
-        Option<int?> tokenLengthOption = new("--token-length", "-l")
-        {
-            Description = "Token length. Default: 6."
-        };
-
-        Option<HmacAlgorithm?> hmacAlgorithmOption = new("--hmac", "-m")
-        {
-            Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
-        };
-
         var command = new Command("totp", "Generates time based one time password (TOTP token, RFC 6238).");
 
         SecretKeys.AddSecretKeyOptions(command);
 
-        command.Options.Add(tokenLengthOption);
-        command.Options.Add(timeStepOption);
-        command.Options.Add(hmacAlgorithmOption);
+        command.Options.Add(TokenLengthOption);
+        command.Options.Add(TimeStepOption);
+        command.Options.Add(HmacAlgorithmOption);
 
         command.Validators.Add(
             commandResult =>
             {
-                var tokenLength = commandResult.GetValue(tokenLengthOption);
+                var tokenLength = commandResult.GetValue(TokenLengthOption);
                 if (tokenLength is not null && (tokenLength < 1 || tokenLength > 8))
                 {
-                    commandResult.AddError(Messages.InvalidTokenLength(tokenLengthOption.Name));
+                    commandResult.AddError(Messages.InvalidTokenLength);
                 }
             });
 
         command.Validators.Add(
             commandResult =>
             {
-                var timeStep = commandResult.GetValue(timeStepOption);
+                var timeStep = commandResult.GetValue(TimeStepOption);
                 if (timeStep is not null && timeStep <= 0)
                 {
-                    commandResult.AddError(Messages.InvalidTimeStep(timeStepOption.Name));
+                    commandResult.AddError(Messages.InvalidTimeStep);
                 }
             });
 
         command.SetAction(
             parseResult =>
             {
-                byte[] secretKey;
-                try
+                var decodeResult = SecretKeys.DecodeSecretKey(parseResult);
+                if (!decodeResult.IsSuccess)
                 {
-                    secretKey = SecretKeys.DecodeSecretKey(parseResult);
-                }
-                catch (Exception ex)
-                {
-                    parseResult.InvocationConfiguration.Error.WriteLine(Messages.ErrorDecodeSecretKey(ex.Message));
+                    parseResult.InvocationConfiguration.Error.WriteLine(decodeResult.FailureMessage);
                     return (int)ExitCodes.Failed;
                 }
 
+                var secretKey = decodeResult.SecretKey!;
+
                 return GenerateTotp(
                     secretKey,
-                    parseResult.GetValue(tokenLengthOption),
-                    parseResult.GetValue(timeStepOption),
-                    parseResult.GetValue(hmacAlgorithmOption),
+                    parseResult.GetValue(TokenLengthOption),
+                    parseResult.GetValue(TimeStepOption),
+                    parseResult.GetValue(HmacAlgorithmOption),
                     timeProvider,
                     parseResult.InvocationConfiguration);
             });
@@ -90,7 +88,7 @@ internal static class TotpCommand
         }
         catch (Exception ex)
         {
-            invocationConfiguration.Error.WriteLine(Messages.ErrorTotpGenerate(ex.Message));
+            invocationConfiguration.Error.WriteLine(Messages.ErrorTotpGenerate(ex));
             return (int)ExitCodes.Failed;
         }
     }
@@ -104,12 +102,10 @@ internal static class TotpCommand
                 totpToken.LifeTime.TotalSeconds,
                 totpToken.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
 
-        public static string ErrorTotpGenerate(string reason) => $"Failed to generate TOTP token. Reason: {reason}.";
+        public static string ErrorTotpGenerate(Exception exception) => $"Failed to generate TOTP token. Reason: {exception.Message}.";
 
-        public static string ErrorDecodeSecretKey(string reason) => $"Failed to decode secret key. Reason: {reason}.";
+        public static string InvalidTokenLength => $"Option '{TokenLengthOption.Name}' must be between 1 and 8.";
 
-        public static string InvalidTokenLength(string optionName) => $"Option '{optionName}' must be between 1 and 8.";
-
-        public static string InvalidTimeStep(string optionName) => $"Option '{optionName}' must be greater than 0.";
+        public static string InvalidTimeStep => $"Option '{TimeStepOption.Name}' must be greater than 0.";
     }
 }

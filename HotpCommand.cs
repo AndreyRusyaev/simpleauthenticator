@@ -2,61 +2,59 @@ namespace simpleauthenticator;
 
 internal static class HotpCommand
 {
+    private static Option<long> CounterOption { get; } = new("--counter", "-c")
+    {
+        Description = @"8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).",
+        Required = true
+    };
+
+    private static Option<int?> TokenLengthOption { get; } = new("--token-length", "-l")
+    {
+        Description = "Token length. Default: 6."
+    };
+
+    private static Option<HmacAlgorithm?> HmacAlgorithmOption { get; } = new("--hmac", "-m")
+    {
+        Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
+    };
+
     public static Command Create()
     {
-        Option<long> counterOption = new("--counter", "-c")
-        {
-            Description = @"8-byte counter value, the moving factor. This counter MUST be synchronized between the HOTP generator (client) and the HOTP validator (server).",
-            Required = true
-        };
-
-        Option<int?> tokenLengthOption = new("--token-length", "-l")
-        {
-            Description = "Token length. Default: 6."
-        };
-
-        Option<HmacAlgorithm?> hmacAlgorithmOption = new("--hmac", "-m")
-        {
-            Description = "HMAC algorithm to use. Default: Sha1. Allowed values: Sha1, Sha2_256, Sha2_512, Sha3_256, Sha3_512."
-        };
-
         var command = new Command("hotp", "Generates hmac based one time password (HOTP token, RFC 4226).");
 
         SecretKeys.AddSecretKeyOptions(command);
 
-        command.Options.Add(counterOption);
-        command.Options.Add(tokenLengthOption);
-        command.Options.Add(hmacAlgorithmOption);
+        command.Options.Add(CounterOption);
+        command.Options.Add(TokenLengthOption);
+        command.Options.Add(HmacAlgorithmOption);
 
         command.Validators.Add(
             commandResult =>
             {
-                var tokenLength = commandResult.GetValue(tokenLengthOption);
+                var tokenLength = commandResult.GetValue(TokenLengthOption);
                 if (tokenLength is not null && (tokenLength < 1 || tokenLength > 8))
                 {
-                    commandResult.AddError(Messages.InvalidTokenLength(tokenLengthOption.Name));
+                    commandResult.AddError(Messages.InvalidTokenLength);
                 }
             });
 
         command.SetAction(
             parseResult =>
             {
-                byte[] secretKey;
-                try
+                var decodeResult = SecretKeys.DecodeSecretKey(parseResult);
+                if (!decodeResult.IsSuccess)
                 {
-                    secretKey = SecretKeys.DecodeSecretKey(parseResult);
-                }
-                catch (Exception ex)
-                {
-                    parseResult.InvocationConfiguration.Error.WriteLine(Messages.ErrorDecodeSecretKey(ex.Message));
+                    parseResult.InvocationConfiguration.Error.WriteLine(decodeResult.FailureMessage);
                     return (int)ExitCodes.Failed;
                 }
 
+                var secretKey = decodeResult.SecretKey!;
+
                 return GenerateHotp(
                     secretKey,
-                    parseResult.GetRequiredValue(counterOption),
-                    parseResult.GetValue(tokenLengthOption),
-                    parseResult.GetValue(hmacAlgorithmOption),
+                    parseResult.GetRequiredValue(CounterOption),
+                    parseResult.GetValue(TokenLengthOption),
+                    parseResult.GetValue(HmacAlgorithmOption),
                     parseResult.InvocationConfiguration);
             });
 
@@ -72,17 +70,16 @@ internal static class HotpCommand
     {
         try
         {
-            var token = Hotp.Generate(secretKey, counter, tokenLength, hmacAlgorithm);
+            var hotpToken = Hotp.Generate(secretKey, counter, tokenLength, hmacAlgorithm);
 
-            invocationConfiguration.Output.WriteLine(Messages.SuccessHotpGenerate(token));
+            invocationConfiguration.Output.WriteLine(Messages.SuccessHotpGenerate(hotpToken));
+            return (int)ExitCodes.Success;
         }
         catch (Exception ex)
         {
-            invocationConfiguration.Error.WriteLine(Messages.ErrorHotpGenerate(ex.Message));
+            invocationConfiguration.Error.WriteLine(Messages.ErrorHotpGenerate(ex));
             return (int)ExitCodes.Failed;
         }
-
-        return (int)ExitCodes.Success;
     }
 
     public static class Messages
@@ -90,10 +87,8 @@ internal static class HotpCommand
         public static string SuccessHotpGenerate(HotpToken hotpToken) =>
             string.Format("Token: {0}.", hotpToken.FormattedValue);
 
-        public static string ErrorHotpGenerate(string reason) => $"Failed to generate HOTP token. Reason: {reason}.";
+        public static string ErrorHotpGenerate(Exception exception) => $"Failed to generate HOTP token. Reason: {exception.Message}.";
 
-        public static string ErrorDecodeSecretKey(string reason) => $"Failed to decode secret key. Reason: {reason}.";
-
-        public static string InvalidTokenLength(string optionName) => $"Option '{optionName}' must be between 1 and 8.";
+        public static string InvalidTokenLength => $"Option '{TokenLengthOption.Name}' must be between 1 and 8.";
     }
 }

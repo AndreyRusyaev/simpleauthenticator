@@ -61,29 +61,27 @@ public class TotpCommandTests
     public void InvalidBase32Key_ExitsFailedWithDecodeError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"!!!\"");
-        var expectedStdErr = TotpCommand.Messages.ErrorDecodeSecretKey("Base32 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
-        Assert.Contains(expectedStdErr, totpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorBase32EncodedKeyInvalid, totpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidBase64Key_ExitsFailedWithDecodeError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base64 \"!!!\"");
-        var expectedStdErr = TotpCommand.Messages.ErrorDecodeSecretKey("Base64 encoded secret key invalid");
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
-        Assert.Contains(expectedStdErr, totpCommandResult.StdErr);
+        Assert.Contains(SecretKeys.Messages.ErrorBase64EncodedKeyInvalid, totpCommandResult.StdErr);
     }
 
     [TestMethod]
     public void InvalidTokenLength_ExitsFailedWithValidationError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"ABCD EFGH IJKL\" --token-length 0");
-        var expectedStdErr = TotpCommand.Messages.InvalidTokenLength("--token-length");
+        var expectedStdErr = TotpCommand.Messages.InvalidTokenLength;
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
@@ -94,7 +92,7 @@ public class TotpCommandTests
     public void InvalidTimeStep_ExitsFailedWithValidationError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"ABCD EFGH IJKL\" --time-step 0");
-        var expectedStdErr = TotpCommand.Messages.InvalidTimeStep("--time-step");
+        var expectedStdErr = TotpCommand.Messages.InvalidTimeStep;
 
         Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
         Assert.IsEmpty(totpCommandResult.StdOut);
