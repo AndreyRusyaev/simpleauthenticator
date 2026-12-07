@@ -2,7 +2,7 @@ namespace simpleauthenticator;
 
 internal static class BaseEncodings
 {
-    private static ReadOnlySpan<sbyte> Base32Lookup =>
+    private static ReadOnlySpan<sbyte> Base32EncodingTable =>
     [
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -14,7 +14,7 @@ internal static class BaseEncodings
         15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, -1, -1, -1, -1, -1  // 'p'..'z'
     ];
 
-    private static ReadOnlySpan<sbyte> Base64Lookup =>
+    private static ReadOnlySpan<sbyte> Base64EncodingTable =>
     [
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -205,7 +205,7 @@ internal static class BaseEncodings
         return destination;
     }
 
-    private static int DecodeBase32Char(char ch) => ch < 128 ? Base32Lookup[ch] : -1;
+    private static int DecodeBase32Char(char ch) => ch < 128 ? Base32EncodingTable[ch] : -1;
 
-    private static int DecodeBase64Char(char ch) => ch < 128 ? Base64Lookup[ch] : -1;
+    private static int DecodeBase64Char(char ch) => ch < 128 ? Base64EncodingTable[ch] : -1;
 }
