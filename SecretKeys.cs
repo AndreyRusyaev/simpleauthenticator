@@ -72,7 +72,8 @@ internal static class SecretKeys
         }
         else
         {
-            throw new ArgumentException("Base32 or Base64 encoded key should be specified");
+            throw new InvalidOperationException(
+                $"Option '{SecretKeyInBase32Option.Name}' or '{SecretKeyInBase64Option.Name}' must be specified.");
         }
     }
 
