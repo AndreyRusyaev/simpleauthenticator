@@ -38,17 +38,22 @@ winget install Microsoft.DotNet.SDK.10
 ```
 
 ### Ubuntu
-``` shell
-# Register Microsoft packages feed (https://learn.microsoft.com/en-us/linux/packages)
-wget https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb
-sudo dpkg -i packages-microsoft-prod.deb
-rm packages-microsoft-prod.deb
 
-# installation
-sudo apt update && sudo apt-get install -y dotnet-sdk-10.0
+Ubuntu 24.04 and later:
+
+``` shell
+sudo apt-get update && sudo apt-get install -y dotnet-sdk-10.0
+```
+
+Ubuntu 22.04: .NET 10 comes from the backports PPA instead:
+
+``` shell
+sudo add-apt-repository ppa:dotnet/backports
+sudo apt-get update && sudo apt-get install -y dotnet-sdk-10.0
 ```
 
 ### macOS
+
 ``` shell
 brew install dotnet
 ```
