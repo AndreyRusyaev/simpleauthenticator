@@ -37,19 +37,38 @@ public class TotpTests
     }
 
     [TestMethod]
-    public void NegativeCurrentTime_ShouldBeRejected()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, TimeSpan.FromSeconds(-1), Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm));
-    }
-
-    [TestMethod]
     public void CurrentTimeBeforeUnixEpoch_ShouldBeRejected()
     {
         DateTimeOffset beforeUnixEpoch = new(1969, 12, 31, 23, 59, 59, TimeSpan.Zero);
 
         Assert.Throws<ArgumentOutOfRangeException>(
             () => Totp.Generate(ValidSecretKey, null, beforeUnixEpoch));
+    }
+
+    [TestMethod]
+    public void ValidCurrentTime_ShouldBeAccepted()
+    {
+        TimeSpan maxTimeSinceUnixEpoch =
+            DateTimeOffset.MaxValue - DateTimeOffset.UnixEpoch;
+
+        // Accepted, not thrown
+        Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, TimeSpan.Zero, Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm);
+        Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, maxTimeSinceUnixEpoch - TimeSpan.FromTicks(1), Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm);
+        Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, maxTimeSinceUnixEpoch, Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm);
+    }
+
+    [TestMethod]
+    public void OutOfBoundsCurrentTime_ShouldBeRejected()
+    {
+        TimeSpan maxTimeSinceUnixEpoch =
+            DateTimeOffset.MaxValue - DateTimeOffset.UnixEpoch;
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, TimeSpan.FromTicks(-1), Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, maxTimeSinceUnixEpoch + TimeSpan.FromTicks(1), Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Totp.Generate(ValidSecretKey, Totp.DefaultTokenLength, TimeSpan.MaxValue, Totp.DefaultTimeStepInSeconds, Totp.DefaultHmacAlgorithm));
     }
 
     [TestMethod]

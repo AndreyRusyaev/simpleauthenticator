@@ -11,6 +11,8 @@ public static class Totp
 
     public const HmacAlgorithm DefaultHmacAlgorithm = HmacAlgorithm.Sha1;
 
+    private static readonly TimeSpan MaxValidTimeSinceUnixEpoch = DateTimeOffset.MaxValue - DateTimeOffset.UnixEpoch;
+
     public static TotpToken Generate(
         ReadOnlySpan<byte> secretKey,
         int? tokenLength = null,
@@ -55,14 +57,22 @@ public static class Totp
         HmacAlgorithm hmacAlgorithm)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(timeSinceUnixEpoch, TimeSpan.Zero);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(timeSinceUnixEpoch, MaxValidTimeSinceUnixEpoch);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeStepInSeconds, 0);
 
-        var timeSteps = (long)Math.Floor(timeSinceUnixEpoch.TotalSeconds / timeStepInSeconds);
-        var timeStepRemaining = (int)Math.Floor(timeSinceUnixEpoch.TotalSeconds % timeStepInSeconds);
+        long timeStepTicks =
+            checked(timeStepInSeconds * TimeSpan.TicksPerSecond);
+
+        long elapsedTicks = timeSinceUnixEpoch.Ticks;
+        long remainderTicks = elapsedTicks % timeStepTicks;
+
+        long timeSteps = elapsedTicks / timeStepTicks;
 
         var hotpToken = Hotp.Generate(secretKey, timeSteps, tokenLength, hmacAlgorithm);
-        var lifeTime = TimeSpan.FromSeconds(timeStepInSeconds - timeStepRemaining);
 
-        return new TotpToken(hotpToken.Value, hotpToken.Length, lifeTime);
+        var generatedAt = DateTimeOffset.UnixEpoch + timeSinceUnixEpoch;
+        var lifeTime = TimeSpan.FromTicks(timeStepTicks - remainderTicks);
+
+        return new TotpToken(hotpToken.Value, hotpToken.Length, generatedAt, lifeTime);
     }
 }

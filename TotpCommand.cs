@@ -95,12 +95,17 @@ internal static class TotpCommand
 
     public static class Messages
     {
-        public static string SuccessTotpGenerate(TotpToken totpToken) =>
-            string.Format(
+        public static string SuccessTotpGenerate(TotpToken totpToken)
+        {
+            // Show only full seconds remaining for Totp
+            var lifeTimeInSeconds = (int)Math.Floor(totpToken.RemainingTime.TotalSeconds);
+
+            return string.Format(
                 "Token: {0} (valid for {1} {2}).",
                 totpToken.FormattedValue,
-                totpToken.LifeTime.TotalSeconds,
-                totpToken.LifeTime.TotalSeconds > 1 ? "seconds" : "second");
+                lifeTimeInSeconds,
+                lifeTimeInSeconds > 1 ? "seconds" : "second");
+        }
 
         public static string ErrorTotpGenerate(Exception exception) => $"Failed to generate TOTP token. Reason: {exception.Message}.";
 

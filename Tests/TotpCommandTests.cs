@@ -105,7 +105,7 @@ public class TotpCommandTests
     [DataRow(973251, 6, 3600, "Token: 973251 (valid for 3600 seconds).")]
     public void SuccessTotpGenerate_FormatsToken(int tokenValue, int tokenLength, int lifeTimeInSeconds, string expectedMessage)
     {
-        var totpToken = new TotpToken(tokenValue, tokenLength, TimeSpan.FromSeconds(lifeTimeInSeconds));
+        var totpToken = new TotpToken(tokenValue, tokenLength, FixedUtcNow, TimeSpan.FromSeconds(lifeTimeInSeconds));
 
         var actualMessage = TotpCommand.Messages.SuccessTotpGenerate(totpToken);
 
