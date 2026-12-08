@@ -9,7 +9,7 @@ Compatible with Google/Microsoft Authenticator and other authenticators that sup
 ## How to run it
 
 Ensure that .NET 10.0 or later is installed
-```
+``` shell
 dotnet --version
 ```
 
@@ -21,12 +21,18 @@ dotnet run -- totp -s "<your base32 encoded secret key>"
 ```
 
 Output:
-```shell
+``` shell
 Token: 123456 (valid for 25 seconds).
 ```
 
-# Prerequisites
+## Prerequisites
+
 .NET 10.0 or higher.
+
+Check your installation:
+``` shell
+dotnet --version
+```
 
 <details>
   <summary>HOWTO: Install .NET 10.0 on Windows, Linux, and macOS</summary>
@@ -63,9 +69,10 @@ brew install dotnet
 
 </details>
 
-# Usage
+## Usage
 
-## `simpleauthenticator --help`
+`simpleauthenticator --help`
+
 ```
 Description:
   Generates one time passwords (HOTP and TOTP tokens).
@@ -82,7 +89,8 @@ Commands:
   hotp  Generates hmac based one time password (HOTP token, RFC 4226).
 ```
 
-## `simpleauthenticator totp --help`
+`simpleauthenticator totp --help`
+
 ```
 Description:
   Generates time based one time password (TOTP token, RFC 6238).
@@ -99,7 +107,9 @@ Options:
   -?, -h, --help                                                Show help and usage information
 ```
 
-## `simpleauthenticator hotp --help`
+`simpleauthenticator hotp --help`
+
+
 ```
 Description:
   Generates hmac based one time password (HOTP token, RFC 4226).
@@ -116,9 +126,9 @@ Options:
   -?, -h, --help                                                Show help and usage information
 ```
 
-# Examples
+## Examples
 
-## TOTP: Generate time-based one time password
+### TOTP: Generate time-based one time password
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
 cd simpleauthenticator
@@ -138,7 +148,7 @@ Output:
 Token: 316788 (valid for 25 seconds).
 ```
 
-## HOTP: Generate HMAC-based one time password
+### HOTP: Generate HMAC-based one time password
 
 ``` shell
 git clone https://github.com/AndreyRusyaev/simpleauthenticator
