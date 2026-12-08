@@ -58,6 +58,33 @@ public class TotpCommandTests
     }
 
     [TestMethod]
+    // Both values decode to an empty secret key: "" is empty from the start,
+    // "   " becomes empty after whitespaces are stripped during decoding.
+    [DataRow("")]
+    [DataRow("   ")]
+    public void EmptySecretKeyInBase32_ExitsFailedWithValidationError(string secretKey)
+    {
+        var totpCommandResult = InvokeTotpCommand($"--secretkey-base32 \"{secretKey}\"");
+
+        Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
+        Assert.IsEmpty(totpCommandResult.StdOut);
+        Assert.Contains(SecretKeys.Messages.ErrorEmptySecretKeyInBase32, totpCommandResult.StdErr);
+    }
+
+    [TestMethod]
+    // Same rationale as the Base32 case: "" is empty, "   " strips to empty.
+    [DataRow("")]
+    [DataRow("   ")]
+    public void EmptySecretKeyInBase64_ExitsFailedWithValidationError(string secretKey)
+    {
+        var totpCommandResult = InvokeTotpCommand($"--secretkey-base64 \"{secretKey}\"");
+
+        Assert.AreEqual(ExitCodes.Failed, totpCommandResult.ExitCode);
+        Assert.IsEmpty(totpCommandResult.StdOut);
+        Assert.Contains(SecretKeys.Messages.ErrorEmptySecretKeyInBase64, totpCommandResult.StdErr);
+    }
+
+    [TestMethod]
     public void InvalidBase32Key_ExitsFailedWithDecodeError()
     {
         var totpCommandResult = InvokeTotpCommand("--secretkey-base32 \"!!!\"");

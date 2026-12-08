@@ -27,10 +27,17 @@ internal static class SecretKeys
                 {
                     commandResult.AddError(Messages.ErrorOneOfSecretKeyOptionsMustBeSpecified);
                 }
-
-                if (hasSecretKeyInBase32 && hasSecretKeyInBase64)
+                else if (hasSecretKeyInBase32 && hasSecretKeyInBase64)
                 {
                     commandResult.AddError(Messages.ErrorSecretKeysOptionsMutuallyExclusive);
+                }
+                else if (hasSecretKeyInBase32 && string.IsNullOrWhiteSpace(commandResult.GetValue(SecretKeyInBase32Option)))
+                {
+                    commandResult.AddError(Messages.ErrorEmptySecretKeyInBase32);
+                }
+                else if (hasSecretKeyInBase64 && string.IsNullOrWhiteSpace(commandResult.GetValue(SecretKeyInBase64Option)))
+                {
+                    commandResult.AddError(Messages.ErrorEmptySecretKeyInBase64);
                 }
             });
     }
@@ -97,6 +104,12 @@ internal static class SecretKeys
 
         public static string ErrorSecretKeysOptionsMutuallyExclusive =>
             $"Options '{SecretKeyInBase32Option.Name}' and '{SecretKeyInBase64Option.Name}' cannot be used together.";
+
+        public static string ErrorEmptySecretKeyInBase32 =>
+            $"Option '{SecretKeyInBase32Option.Name}' must not be empty or contain only whitespaces.";
+
+        public static string ErrorEmptySecretKeyInBase64 =>
+            $"Option '{SecretKeyInBase64Option.Name}' must not be empty or contain only whitespaces.";
 
         public static string ErrorBase32EncodedKeyInvalid => "Base32 encoded secret key invalid";
 
